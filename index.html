@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}#dt:focus{outline:0}p a{color:inherit;text-underline-offset:3px}
 h1,h2,h3,p{margin:0}h1{font-size:28px;line-height:1;letter-spacing:-.015em}h2{font-size:22px;line-height:1.15;letter-spacing:-.01em}h3{font-size:16px}
 [hidden]{display:none!important}
 .btn{min-height:48px;padding:0 18px;border-radius:0;border:0;background:var(--soft);color:var(--ink);font-weight:600}
@@ -40,7 +40,7 @@ nav :focus-visible{outline-offset:-4px}
 .lay>.me{inset:0;width:100%;height:100%;object-fit:cover}
 .out h3{font-size:15px;line-height:1.25;margin:10px 0 2px}
 .hoy{margin:0 -16px;max-width:640px}.hoy .o{border:0;padding:0;display:block;width:100%;background:var(--tile)}.hoy .lay{width:auto;height:clamp(300px,calc(100dvh - 446px),560px);margin:auto;background:none}
-.hoy .tx{padding:14px 16px 0;display:grid;gap:4px}.hoy .tx h2{margin:0;font-size:24px}.hoy .act{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-top:10px}.hoy .three{margin-top:8px}.ln{border:0;background:none;padding:0;min-height:44px;font-weight:500;color:var(--mute);justify-self:start;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.hoy .tx{padding:14px 16px 0;display:grid;gap:4px}.hoy .tx h2{margin:0;font-size:24px}.hl{display:flex;justify-content:space-between;gap:12px;align-items:center}.hl button{border:0;background:none;padding:0;min-height:44px;margin:-12px 0;color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.hoy .act{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-top:10px}.hoy .three{margin-top:8px}.ln{border:0;background:none;padding:0;min-height:44px;font-weight:500;color:var(--mute);justify-self:start;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(min-width:700px){.hoy{margin:0}}
 .ask{background:var(--soft);border-radius:0;padding:16px;margin-bottom:20px;display:grid;gap:12px;max-width:560px}.ask p{font-weight:600}.ask .chip,.ask .btn:not(.full){background:var(--bg)}
 .empty{padding:30px 0;max-width:40ch}.empty h2{margin:0 0 8px}
@@ -52,7 +52,7 @@ nav :focus-visible{outline-offset:-4px}
 .pic>*{width:100%;height:100%;object-fit:contain;min-height:0}
 .pc[aria-pressed=true] .pic{outline:3px solid var(--act);outline-offset:2px}
 .pc b{font-weight:600;display:block;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
-label.btn,label.big{cursor:pointer}label:focus-within{outline:3px solid var(--act);outline-offset:2px}
+label.btn,label.big{cursor:pointer}.lk2{display:inline-flex;align-items:center}label:focus-within{outline:3px solid var(--act);outline-offset:2px}
 .vh{position:absolute;opacity:0;width:1px;height:1px}
 dialog{border:0;padding:0;margin:auto auto 0;width:min(100%,600px);max-width:none;height:94dvh;max-height:none;background:var(--bg);color:var(--ink);border-radius:0}
 dialog.low{height:fit-content}dialog[open]{display:flex;flex-direction:column}
@@ -100,7 +100,7 @@ fieldset{border:0;padding:0;margin:0}legend,.lab{font-weight:600;padding:0;margi
 <section id="v-ideas" hidden><div id="ideas"></div></section>
 <section id="v-todo" hidden><div id="next"></div><form id="add"><label class="vh" for="ntodo">Neuer Punkt</label><input class="in" id="ntodo" placeholder="Eigenen Punkt hinzufügen" autocomplete="off" enterkeyhint="done"><button class="btn full">Merken</button></form><div id="todos"></div></section></main>
 <nav><button data-tab="outfits">Outfits</button><button data-tab="pieces">Schrank</button><button data-tab="ideas">Ideen</button><button data-tab="todo">To-do</button><button id="plus" aria-label="Hinzufügen"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M11 3v16M3 11h16"/></svg></button></nav>
-<dialog id="dlg" aria-labelledby="dt"><div class="top"><h2 id="dt"></h2><button class="btn" id="close" aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="m3 3 14 14M17 3 3 17"/></svg></button></div><div class="body" id="body"></div><div class="foot" id="foot"></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="top"><h2 id="dt" tabindex="-1"></h2><button class="btn" id="close" aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="m3 3 14 14M17 3 3 17"/></svg></button></div><div class="body" id="body"></div><div class="foot" id="foot"></div></dialog>
 <script>
 /* Runs the wardrobe on its own: everything is kept in this browser (IndexedDB), nothing is sent anywhere */
 (()=>{
@@ -128,6 +128,20 @@ const downloads={save:async({filename,data})=>{const f=new File([data],filename,
 const ready=(async()=>{if(!('serviceWorker'in navigator))return;await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(ok=>{navigator.serviceWorker.addEventListener('controllerchange',ok,{once:true});setTimeout(ok,4000)})})().catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
 window.KS={blob:'_blob/'};
+/* removes the background on this device: a small network finds the garment, then the edge is fitted to the real colours of cloth and floor */
+let net;const load2=()=>net??=(async()=>{const ort=await import('./ml/ort.min.mjs');ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths={wasm:new URL('./ml/ort-wasm-simd-threaded.wasm',location.href).href};ort.env.logLevel='error';return{ort,s:await ort.InferenceSession.create('./ml/u2netp.onnx',{executionProviders:['wasm']})}})().catch(e=>{net=null;throw e});
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},px=c=>c.getContext('2d',{willReadFrequently:true});
+async function mask(c,x,y,w,h){const{ort,s}=await load2(),N=320,t=mk(N,N),g=px(t);g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,N,N);g.drawImage(c,x,y,w,h,0,0,N,N);const a=g.getImageData(0,0,N,N).data,f=new Float32Array(3*N*N),M=[.485,.456,.406],D=[.229,.224,.225];for(let i=0;i<N*N;i++)for(let k=0;k<3;k++)f[k*N*N+i]=(a[i*4+k]/255-M[k])/D[k];
+ const o=await s.run({[s.inputNames[0]]:new ort.Tensor('float32',f,[1,3,N,N])}),d=o[s.outputNames[0]].data;let lo=1e9,hi=-1e9;for(let i=0;i<N*N;i++){if(d[i]<lo)lo=d[i];if(d[i]>hi)hi=d[i]}const m=new Float32Array(N*N);for(let i=0;i<N*N;i++)m[i]=(d[i]-lo)/(hi-lo||1);
+ /* keep the main thing and anything of real size next to it, such as the second shoe */
+ const L=new Int32Array(N*N),sz=[0];for(let i=0;i<N*N;i++){if(L[i]||m[i]<.4)continue;const id=sz.length;let n=0;const st=[i];L[i]=id;while(st.length){const j=st.pop(),q=j%N;n++;for(const z of[q?j-1:-1,q<N-1?j+1:-1,j-N,j+N])if(z>=0&&z<N*N&&!L[z]&&m[z]>=.4){L[z]=id;st.push(z)}}sz.push(n)}const mx=Math.max(...sz);for(let i=0;i<N*N;i++)if(L[i]&&sz[L[i]]<mx*.2)m[i]=0;return{m,N,n:mx}}
+const blur=(a,W,H,r)=>{const o=new Float32Array(W*H),t=new Float32Array(W*H);for(let y=0;y<H;y++){let s=0;for(let x=-r;x<W;x++){s+=x+r<W?a[y*W+x+r]:0;s-=x-r-1>=0?a[y*W+x-r-1]:0;if(x>=0)t[y*W+x]=s}}for(let x=0;x<W;x++){let s=0;for(let y=-r;y<H;y++){s+=y+r<H?t[(y+r)*W+x]:0;s-=y-r-1>=0?t[(y-r-1)*W+x]:0;if(y>=0)o[y*W+x]=s}}return o};
+KS.cut=async c=>{const W=c.width,H=c.height,p=await mask(c,0,0,W,H);if(p.n<300)return null;let x0=p.N,y0=p.N,x1=0,y1=0;for(let i=0;i<p.N*p.N;i++)if(p.m[i]>.5){const x=i%p.N,y=i/p.N|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ const pad=.05*Math.max(x1-x0,y1-y0)+3,X=Math.max(0,Math.floor((x0-pad)/p.N*W)),Y=Math.max(0,Math.floor((y0-pad)/p.N*H)),w=Math.min(W,Math.ceil((x1+pad)/p.N*W))-X,h=Math.min(H,Math.ceil((y1+pad)/p.N*H))-Y,q=await mask(c,X,Y,w,h),ms=mk(q.N,q.N),I=px(ms).createImageData(q.N,q.N);for(let i=0;i<q.N*q.N;i++){I.data[i*4+3]=255;I.data[i*4]=q.m[i]*255}px(ms).putImageData(I,0,0);
+ const o=mk(w,h),g=px(o);g.imageSmoothingQuality='high';g.drawImage(ms,0,0,w,h);const S=g.getImageData(0,0,w,h).data,n=w*h,m=new Float32Array(n);for(let i=0;i<n;i++)m[i]=S[i*4]/255;g.clearRect(0,0,w,h);g.drawImage(c,X,Y,w,h,0,0,w,h);const J=g.getImageData(0,0,w,h),a=J.data,r=Math.max(5,Math.round(Math.max(w,h)/70));
+ const F=new Float32Array(n),B=new Float32Array(n);for(let i=0;i<n;i++){F[i]=m[i]>.9?1:0;B[i]=m[i]<.1?1:0}const fn=blur(F,w,h,r),bn=blur(B,w,h,r),Fc=[],Bc=[];for(let k=0;k<3;k++){const u=new Float32Array(n),v=new Float32Array(n);for(let i=0;i<n;i++){u[i]=F[i]*a[i*4+k];v[i]=B[i]*a[i*4+k]}Fc.push(blur(u,w,h,r));Bc.push(blur(v,w,h,r))}
+ let A=new Float32Array(n);for(let i=0;i<n;i++){let v=m[i];if(fn[i]>3&&bn[i]>3&&v>.02&&v<.98){let d=0,e=0;for(let k=0;k<3;k++){const f=Fc[k][i]/fn[i],b=Bc[k][i]/bn[i];d+=(a[i*4+k]-b)*(f-b);e+=(f-b)**2}if(e>900){const z=Math.max(0,Math.min(1,d/e)),t=Math.min(1,(e-900)/2500)*.8;v=v*(1-t)+z*t}}A[i]=v}
+ const k1=blur(A,w,h,1);for(let i=0;i<n;i++){const v=Math.max(0,Math.min(1,(k1[i]/9-.42)/.3));a[i*4+3]=v*255;if(v>0&&v<.97&&fn[i]>3)for(let k=0;k<3;k++)a[i*4+k]=Fc[k][i]/fn[i]}g.putImageData(J,0,0);return o};
 window.claude={use:async n=>{await ready;await load;return{db,assets,downloads}[n]??null}};
 })();
 </script>
@@ -135,21 +149,21 @@ window.claude={use:async n=>{await ready;await load;return{db,assets,downloads}[
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CATS={top:'Oberteile',mid:'Pullover',outer:'Jacken',bottom:'Hosen',shoes:'Schuhe',acc:'Accessoires'},ONE={top:'Oberteil',mid:'Pullover',outer:'Jacke',bottom:'Hose',shoes:'Schuhe',acc:'Accessoire'};
-const C4=['Slim','Regular','Boxy','Oversized'],CUT={top:C4,mid:C4,outer:C4,bottom:['Slim','Gerade','Tapered','Weit'],shoes:['Schmal','Normal','Chunky'],acc:[]};
-const FIT={Eng:'spannt, fast unangenehm',Gut:'normal, passt an Po und Oberschenkel',Weit:'luftig, hängt locker',Oversized:'deutlich zu groß, gewollt'},FITT={Eng:'spannt, fast unangenehm',Gut:'normal, liegt passend an',Weit:'luftig, hängt locker',Oversized:'deutlich zu groß, gewollt'},COL=['Rundhals','V-Ausschnitt','Hemdkragen','Polokragen','Stehkragen','Rollkragen','Kapuze'],VOTE={ja:'Ja',vielleicht:'Vielleicht',nein:'Nein'},SEA=['Frühling','Sommer','Herbst','Winter'],OCC=['Alltag','Gemütlich','Date','Arbeit','Schick'],MAT=['Baumwolle','Leinen','Strick','Sweat','Denim','Stoff','Cord','Wolle','Fleece','Nylon','Leder'],STYLE=['Lässig','Smart casual','Elegant'],RATE={gut:'Gut',geht:'Geht so',nein:'Nein'};
+const C4=['Slim','Regular','Boxy','Oversized'],CUT={top:C4,mid:C4,outer:C4,bottom:['Slim','Gerade','Tapered','Weit'],shoes:['Schmal','Normal','Chunky'],acc:['Cap','Gürtel','Uhr','Brille']};
+const CT={Slim:'liegt an',Regular:'normal',Boxy:'gerade und kastig',Oversized:'gewollt groß',Gerade:'fällt gerade',Tapered:'oben Platz, unten schmal',Weit:'fällt locker'},COL=['Rundhals','V-Ausschnitt','Hemdkragen','Polokragen','Stehkragen','Rollkragen','Kapuze'],VOTE={ja:'Ja',vielleicht:'Vielleicht',nein:'Nein'},SEA=['Frühling','Sommer','Herbst','Winter'],OCC=['Alltag','Gemütlich','Date','Arbeit','Schick'],MAT=['Baumwolle','Leinen','Strick','Sweat','Denim','Stoff','Cord','Wolle','Fleece','Nylon','Leder'],STYLE=['Lässig','Smart casual','Elegant'],RATE={gut:'Gut',geht:'Geht so',nein:'Nein'};
 const NOW=SEA[Math.floor(((new Date).getMonth()+10)%12/3)];
 /* palettes: big = most of the outfit, mid = second colour, acc = one small accent */
 const PAL=[
 {n:'Schwarz mit einem Akzent',big:['Schwarz','Anthrazit'],mid:['Weiß','Hellgrau'],acc:['Rot','Pflaume','Bordeaux'],t:'Abends und fürs Date',h:'Alles schwarz, dazu genau eine kräftige Farbe am Oberkörper. Weiß nur als schmaler Rand am Kragen. Nie Rot und Pflaume zusammen.',w:'Der Blick geht nach oben zum Gesicht, die dunkle Fläche darunter bleibt ruhig.'},
-{n:'Warme Erdtöne',big:['Dunkelbraun','Taupe'],mid:['Braun','Beigebraun','Creme','Beige'],acc:['Weiß','Hellblau'],t:'Entspannt und erwachsen',h:'Dunkelbraun oder Taupe als Basis, etwas Helleres darüber oder darunter. Ein weißes Shirt oder Hellblau macht es frisch.',w:'Lauter verwandte Töne wirken teuer, wenn die Stoffe verschieden sind: Strick, Stoffhose, Leder.'},
+{n:'Warme Erdtöne',big:['Dunkelbraun','Mokka','Taupe'],mid:['Braun','Beigebraun','Creme','Beige'],acc:['Weiß','Hellblau'],t:'Entspannt und erwachsen',h:'Dunkelbraun oder Taupe als Basis, etwas Helleres darüber oder darunter. Ein weißes Shirt oder Hellblau macht es frisch.',w:'Lauter verwandte Töne wirken teuer, wenn die Stoffe verschieden sind: Strick, Stoffhose, Leder.'},
 {n:'Navy und Hellblau',big:['Navy','Nachtblau','Denim'],mid:['Hellblau','Graublau'],acc:['Weiß','Braun','Dunkelbraun'],t:'Arbeit und Vorstellungsgespräch',h:'Dunkelblaue Hose, helles Blau oben. Braune Schuhe passen hier am besten, deine Loafer haben hier ihren Platz.',w:'Hell oben und dunkel unten streckt. Braunes Leder ist der warme Gegenpol zum kühlen Blau.'},
-{n:'Schwarz und Taupe',big:['Schwarz','Anthrazit'],mid:['Taupe','Beigebraun','Grau'],acc:['Weiß','Hellblau','Creme'],t:'Stadt, jeden Tag',h:'Schwarze Jacke, Taupe als Hose oder Pullover, dazu ein heller Rand in Weiß oder Hellblau. Schuhe schwarz oder weiß.',w:'Weicher als Schwarz mit Weiß, aber genauso klar. Fast alles aus deinem Schrank lässt sich so tragen.'},
-{n:'Braun, Schwarz und Creme',big:['Schwarz','Dunkelbraun'],mid:['Creme','Grau','Taupe'],acc:['Bordeaux','Weiß'],t:'Dein Ziel-Look',neu:1,h:'Dunkle weite Hose, oben Braun oder Creme mit sichtbarer Struktur. Schwarzer Gürtel, dunkle Schuhe. Die bordeauxrote Cap ist der einzige Farbtupfer.',w:'Tiefe, warme Farben lassen Leder, Wolle und groben Strick wirken. Genau das macht deine Lieblingsbilder hochwertig.'}];
+{n:'Schwarz und Taupe',big:['Schwarz','Anthrazit'],mid:['Taupe','Mokka','Beigebraun','Grau'],acc:['Weiß','Hellblau','Creme'],t:'Stadt, jeden Tag',h:'Schwarze Jacke, Taupe als Hose oder Pullover, dazu ein heller Rand in Weiß oder Hellblau. Schuhe schwarz oder weiß.',w:'Weicher als Schwarz mit Weiß, aber genauso klar. Fast alles aus deinem Schrank lässt sich so tragen.'},
+{n:'Braun, Schwarz und Creme',big:['Schwarz','Dunkelbraun'],mid:['Creme','Grau','Taupe','Mokka'],acc:['Bordeaux','Weiß'],t:'Dein Ziel-Look',neu:1,h:'Dunkle weite Hose, oben Braun oder Creme mit sichtbarer Struktur. Schwarzer Gürtel, dunkle Schuhe. Die bordeauxrote Cap ist der einzige Farbtupfer.',w:'Tiefe, warme Farben lassen Leder, Wolle und groben Strick wirken. Genau das macht deine Lieblingsbilder hochwertig.'}];
 const NOPE=[['Schwarz','Braun','Schwarze Hose, braune Schuhe','Klappt nur, wenn oben noch mal Braun vorkommt, zum Beispiel als Lederjacke.'],['Rot','Pflaume','Zwei kräftige Farben','Beide wollen auffallen. Eine reicht.'],['Navy','Nachtblau','Fast gleiches Blau','Sieht aus wie ein misslungener Anzug. Entweder gleich oder klar heller.']];
 const palSet=p=>[...p.big,...p.mid,...p.acc],inPal=(p,q)=>palSet(p).includes(q.cname);
 const palO=p=>O.filter(o=>live(o)&&o.vote!=='nein'&&o.pieces.map(piece).every(q=>inPal(p,q)||q.coat||(q.cat==='shoes'&&['Schwarz','Weiß'].includes(q.cname)))&&o.pieces.map(piece).some(q=>q.cat!=='shoes'&&(p.big.includes(q.cname))));
 const bar=p=>`<span class="pal" aria-hidden="true">${[[p.big,60],[p.mid,30],[p.acc,10]].flatMap(([l,w])=>l.map(c=>`<i style="flex:${w/l.length};background:${NAMES[c]}"></i>`)).join('')}</span>`;
-const NAMES={Schwarz:'#17171a',Anthrazit:'#3e4045',Grau:'#8d8f92',Hellgrau:'#c9cbcc',Weiß:'#f7f7f5',Creme:'#ebe0c8',Beige:'#cdb592',Beigebraun:'#a8917a',Taupe:'#7b716c',Petrol:'#25333a',Pflaume:'#4d2445',Braun:'#6e452c',Dunkelbraun:'#3d281d',Cognac:'#a5622f',Graublau:'#5a6672',Nachtblau:'#10151f',Navy:'#1d2942',Blau:'#2f5597',Hellblau:'#a3bfdc',Denim:'#4d6585',Grün:'#3b7a4c',Oliv:'#5d5f3a',Rot:'#b3262c',Bordeaux:'#5e1a28',Rosa:'#e2a9b4',Orange:'#d8742c',Gelb:'#e2be45',Lila:'#6d4b8a'};
+const NAMES={Schwarz:'#17171a',Anthrazit:'#3e4045',Grau:'#8d8f92',Hellgrau:'#c9cbcc',Weiß:'#f7f7f5',Creme:'#ebe0c8',Beige:'#cdb592',Beigebraun:'#a8917a',Taupe:'#7b716c',Mokka:'#6b5546',Petrol:'#25333a',Pflaume:'#4d2445',Braun:'#6e452c',Dunkelbraun:'#3d281d',Cognac:'#a5622f',Graublau:'#5a6672',Nachtblau:'#10151f',Navy:'#1d2942',Blau:'#2f5597',Hellblau:'#a3bfdc',Denim:'#4d6585',Grün:'#3b7a4c',Oliv:'#5d5f3a',Rot:'#b3262c',Bordeaux:'#5e1a28',Rosa:'#e2a9b4',Orange:'#d8742c',Gelb:'#e2be45',Lila:'#6d4b8a'};
 const WEA={Winter:'für den Winter','Übergang':'für die Übergangszeit',Sommer:'für den Sommer'},WSEA={Winter:['Winter'],'Übergang':['Frühling','Herbst'],Sommer:['Sommer']};
 let db=null,as=null,dl=null,M={},BF=null,RF=null,P=[],O=[],T=[],I=[],V=[],got={},S={tab:'outfits',occ:'',fav:false,no:false,wea:WSEA[NOW]?NOW:'Übergang',skip:[],not:[],dlg:null};
 const piece=i=>P.find(p=>p.id===i)||I.find(p=>p.id===i),live=o=>o.pieces?.length&&o.pieces.every(i=>piece(i)&&!piece(i).away);
@@ -157,7 +171,7 @@ const lb=p=>{const n=p.name||ONE[p.cat]||'Teil',c=p.cname||'';return !c||n.toLow
 /* an outfit remembers the colours its text was written for */
 const stale=o=>!!o.cols&&o.pieces.some(i=>o.cols[i]&&piece(i)&&piece(i).cname!==o.cols[i]);
 const colQ=()=>{const u=p=>O.filter(o=>o.pieces?.includes(p.id)).length;return P.filter(p=>!p.cok&&!p.away&&!p.todo&&!S.skip.includes('c'+p.id)).sort((a,b)=>u(b)-u(a))};
-const checkQ=()=>P.filter(p=>p.side!=='b'&&!p.away&&!p.todo&&!S.skip.includes(p.id)&&(p.ask||(!p.fit&&p.cat!=='acc'&&p.cat!=='shoes')));
+const checkQ=()=>P.filter(p=>p.side!=='b'&&!p.away&&!p.todo&&!S.skip.includes(p.id)&&(p.ask||(!p.cut&&p.cat!=='shoes')));
 const voteQ=()=>O.filter(o=>live(o)&&!o.vote&&!last(o)&&!S.skip.includes(o.id));
 const last=o=>(o.worn||[]).at(-1),mine=o=>[...(o.worn||[])].reverse().find(w=>w.img)?.img;
 /* wear log: an entry without a rate is still waiting for the answer */
@@ -179,12 +193,12 @@ acc:'<path d="M8 52h84v14H8Z"/><path class="l" d="M12 47h20v24H12ZM22 59h16"/>'}
 const BL=window.KS?.blob||'/_blob/',src=i=>BL+encodeURIComponent(i);
 const art=(p,a='',id=p.img)=>id?`<img ${a} src="${src(id)}" alt="${esc(lb(p))}" loading="lazy">`:`<svg ${a} viewBox="0 0 100 120" role="img" aria-label="${esc(lb(p))}" fill="${hex(p.color)}" stroke="#0003" stroke-linejoin="round"><style>.l{fill:none;stroke:#8888;stroke-width:1.6}</style>${DR[p.cat==='mid'?'outer':p.cat]||DR.top}</svg>`;
 const chroma=h=>{const l=lab(rgb(hex(h)));return Math.hypot(l[1],l[2])},tint=()=>'';
-const card=(p,attr='')=>`<button class="pc" data-p="${esc(p.id)}" ${attr}><span class="pic" style="${tint(p.color,9)}">${art(p)}</span><b>${esc(p.name||'Ohne Namen')}</b><span class="mute">${esc([p.cname,!attr&&p.fit&&({Gut:'sitzt gut',Eng:'sitzt eng',Weit:'sitzt weit'}[p.fit]||p.fit.toLowerCase())].filter(Boolean).join(', '))}</span></button>`;
+const card=(p,attr='')=>`<button class="pc" data-p="${esc(p.id)}" ${attr}><span class="pic" style="${tint(p.color,9)}">${art(p)}</span><b>${esc(p.name||'Ohne Namen')}</b><span class="mute">${esc([p.cname,!attr&&p.cat!=='shoes'&&p.cat!=='acc'&&p.cut&&p.cut.toLowerCase()].filter(Boolean).join(', '))}</span></button>`;
 
 /* figure collage: an outfit is only a list of piece ids, the stored cutouts are stacked here.
    Lengths in tile widths (tile is 1 x 1.4). p.m = {w: body width, x: neck/waist centre, n: hood height} as shares of the picture width,
    h: picture height, c: has a shirt collar, r: round neck the collar shows above. p.open = same picture with an open front or neck, used when something is worn underneath */
-const isCap=p=>p.cat==='acc'&&/cap|mütze|beanie|hut/i.test(p.name);
+const isCap=p=>p.cat==='acc'&&(p.cut?p.cut==='Cap':/cap|mütze|beanie|hut/i.test(p.name)),isBelt=p=>p.cat==='acc'&&p.cut==='Gürtel';
 function lay(ids,tuck){
  const ps=ids.map(piece).filter(Boolean),of=c=>ps.filter(p=>p.cat===c),X=.43,T=.045;
  const up=['outer','mid','top'].flatMap(c=>of(c).sort((a,b)=>!!b.open-!!a.open)).slice(0,3).map((p,i,l)=>i<l.length-1&&p.open&&p.mo?{...p,m:p.mo}:p),n=up.length;
@@ -197,7 +211,9 @@ function lay(ids,tuck){
   const O1=up[0],W0=B*1.04/(O1.m?.w||.64),end=O1.cat==='mid'&&!O1.m?.n?45:p.m?.h&&O1.m?.h?Math.min(93,(((O1.m.h-(O1.m.n||0))*W0-dy)/(B*sc/k)+(p.m.n||0))/p.m.h*100-2.5):80;
   h+=put(p,X,T+H+dy,B*sc,5-i,(i<n-1?'up;':'')+(i?`clip-path:polygon(${q(-a)} 0,${q(a)} 0,${q(.3)} 22%,${q(.3)} ${end.toFixed(1)}%,${q(-.3)} ${end.toFixed(1)}%,${q(-.3)} 22%)`:''),i<n-1&&p.open?p.open:p.img)});
  h+=of('shoes').slice(0,1).map(p=>art(p,`style="right:3%;bottom:2.5%;width:${(33*(p.m?.w||1)).toFixed(1)}%;z-index:6"`)).join('');
- h+=of('acc').slice(0,1).map(p=>art(p,isCap(p)?`style="left:${X*100}%;transform:translateX(-50%);top:2%;width:19%;z-index:7"`:`style="right:4%;top:3.5%;width:${(19*(p.m?.w||1)).toFixed(1)}%;z-index:6"`)).join('');
+ h+=of('acc').filter(isCap).slice(0,1).map(p=>art(p,`style="left:${X*100}%;transform:translateX(-50%);top:2%;width:19%;z-index:7"`)).join('');
+ const side=of('acc').filter(p=>!isCap(p)),one=(c,f)=>side.filter(p=>p.cut===c).slice(0,1).map(f).join('');
+ h+=one('Brille',p=>art(p,'style="right:3%;top:3%;width:22%;z-index:7"'))+one('Uhr',p=>art(p,`style="right:4%;top:43%;width:${(42/(p.m?.h||5)).toFixed(1)}%;z-index:7"`))+one('Gürtel',p=>art(p,`style="right:${side.some(q=>q.cut==='Uhr')?17:8}%;top:58%;width:44%;transform:translate(50%,-50%) rotate(90deg);z-index:7"`));
  return`<span class="lay">${h}</span>`}
 
 /* rules: everything is read from the piece data (material, style, season, colour, print), no AI needed */
@@ -207,7 +223,7 @@ const lvl=p=>Math.max(1,STYLE.indexOf(p.form)+1);
 const W1={top:{Leinen:.5},mid:{Strick:3,Sweat:2.5,Fleece:3},outer:{Strick:3,Sweat:2,Cord:2.5,Denim:2,Wolle:4.5,Fleece:4.5,Nylon:3.5},bottom:{Denim:1.3,Leinen:.5}},W0={top:1,mid:2.5,outer:2.5,bottom:1};
 const deg=ps=>Math.round(22-2.1*ps.reduce((t,p)=>t+(p.warm??W1[p.cat]?.[p.mat]??W0[p.cat]??0),0));
 /* a coat for outside, when the outfit has no jacket of its own */
-function coat(ps){if(ps.some(p=>p.cat==='outer'))return null;const casual=ps.some(p=>p.form==='Lässig'&&!plain(p)&&p.cat!=='bottom');return P.filter(p=>p.coat&&!p.away).map(p=>[judge([p,...ps]).n+((p.form==='Lässig')===casual?6:0),p]).sort((x,y)=>y[0]-x[0])[0]?.[1]||null}
+function coat(ps){if(ps.some(p=>p.cat==='outer'))return null;const casual=ps.some(p=>p.form==='Lässig'&&!plain(p)&&p.cat!=='bottom');return P.filter(p=>p.coat&&!p.away).map(p=>[judge([p,...ps]).n+((p.form==='Lässig')===casual?6:0)+(wNow()?.rain&&p.mat==='Nylon'?8:0),p]).sort((x,y)=>y[0]-x[0])[0]?.[1]||null}
 const psOf=o=>o.pieces.map(piece).filter(Boolean);
 function suits(o,w){const ps=psOf(o),t=deg(ps);if(w==='Sommer')return t>=13&&!ps.some(p=>['mid','outer'].includes(p.cat)&&['Strick','Fleece','Wolle','Cord'].includes(p.mat));if(w==='Übergang')return t>=5&&t<=15;if(t<=6)return true;const c=coat(ps);return!!c&&ps.some(p=>p.cat==='mid')&&deg([c,...ps])<=6}
 const viewCoat=o=>S.wea==='Winter'&&deg(psOf(o))>6&&suits(o,'Winter')?coat(psOf(o)):null,viewIds=o=>{const c=viewCoat(o);return c?[c.id,...o.pieces]:o.pieces};
@@ -221,13 +237,14 @@ function judge(ps){ps=order(ps);const bad=[],has=m=>ps.some(p=>p.mat===m),cl=ps.
  no(ps.filter(p=>p.print).length>1,5,'Farbe','Zwei auffällige Muster oder Logos auf einmal. Das Auge weiß nicht, wohin.');
  const f=ps.filter(p=>!plain(p)&&!p.coat&&!(p.cat==='top'&&ps.some(q=>q.cat==='mid'))).map(lvl);no(f.length&&Math.max(...f)-Math.min(...f)>1,6,'Stil','Sehr schicke und sehr lässige Teile treffen direkt aufeinander. Es fehlt etwas dazwischen.');
  no(ps[0]?.coat&&ps[0].mat==='Wolle'&&ps.some(p=>p.col==='Kapuze')&&sh?.mat==='Leder'&&sh.form!=='Lässig',4,'Stil','Hoodie unter dem feinen Mantel braucht Sneaker oder derbe Boots. Mit feinen Schuhen kippt es.');
- const ac=cl.concat(ps.filter(p=>p.cat==='acc')).map(seen).filter(c=>c.C>24&&c.L>18);no(ac.some(a=>ac.some(b=>hd(a.h,b.h)>45)),5,'Farbe','Mehrere kräftige Farben streiten sich. Lass eine die Hauptrolle spielen.');
- if(bot){const b=seen(bot);if(sh&&sh.mat==='Leder'){const s=seen(sh),br=s.C>9&&s.L<50&&s.h>20&&s.h<100,blk=b.L<27&&b.C<7;no(br&&blk&&!ps.some(p=>p!==sh&&p.cat!=='bottom'&&['Braun','Dunkelbraun','Cognac','Beigebraun'].includes(p.cname)),4,'Farbe','Braune Schuhe zu schwarzer Hose, aber oben kein Braun: So wirken sie wie ein Versehen. Mit brauner Jacke oder schwarzen Schuhen passt es.');if(br&&!blk)n+=1;if(!br&&b.L<30)n+=1}
+ const ac=cl.concat(ps.filter(isCap)).map(seen).filter(c=>c.C>24&&c.L>18);no(ac.some(a=>ac.some(b=>hd(a.h,b.h)>45)),5,'Farbe','Mehrere kräftige Farben streiten sich. Lass eine die Hauptrolle spielen.');
+ if(bot){const b=seen(bot);if(sh&&sh.mat==='Leder'){const s=seen(sh),br=s.C>9&&s.L<50&&s.h>20&&s.h<100,blk=b.L<27&&b.C<7;no(br&&blk&&!ps.some(p=>p!==sh&&p.cat!=='bottom'&&['Braun','Dunkelbraun','Cognac','Beigebraun','Mokka'].includes(p.cname)),4,'Farbe','Braune Schuhe zu schwarzer Hose, aber oben kein Braun: So wirken sie wie ein Versehen. Mit brauner Jacke oder schwarzen Schuhen passt es.');if(br&&!blk)n+=1;if(!br&&b.L<30)n+=1}
   if(ups[0]){const t=seen(ups[0]),dl=Math.abs(t.L-b.L);if(dl>20)n+=2;no(dl<9&&t.C>9&&b.C>9&&hd(t.h,b.h)<30&&ups[0].mat!==bot.mat,2,'Farbe','Oben und unten sind fast gleich, aber eben nicht ganz. Entweder exakt gleich oder deutlich verschieden.')}}
  if(rough.length===1)n+=2;
  const c=ups.filter(p=>!p.coat).map(p=>p.col);no(c.includes('Kapuze')&&(c.includes('Stehkragen')||c.includes('Rollkragen')||c.filter(q=>q==='Kapuze').length>1),4,'Schnitt','Am Hals wird es zu viel: Kapuze und hoher Kragen stauen sich.');
- no(ups[0]&&!ups[0].coat&&ups[0].fit==='Oversized'&&bot?.fit==='Oversized',3,'Schnitt','Oben und unten oversized nimmt dir die Form. Eins davon normal tragen.');
- no(ups.length>1&&ups[0].fit==='Eng',4,'Schnitt','Das äußere Teil sitzt eng, da passt nichts drunter.');n-=2*cl.filter(p=>p.fit==='Eng').length;
+ no(ups[0]&&!ups[0].coat&&ups[0].cut==='Oversized'&&bot?.cut==='Weit'&&!ups[0].kurz,2,'Schnitt','Oben oversized und unten weit nimmt dir die Form. Vorne einstecken oder eins davon normal tragen.');if(ups[0]?.kurz&&bot?.cut==='Weit')n+=2;
+ no(ups.length>1&&ups[0].cat==='outer'&&ups[0].cut==='Slim',4,'Schnitt','Das äußere Teil sitzt eng, da passt nichts drunter.');if(bot?.cut==='Slim')n-=2;
+ const be=ps.find(p=>isBelt(p)),br=p=>{const c=seen(p);return c.C>6&&c.h>10&&c.h<100};no(be&&sh?.mat==='Leder'&&sh.form!=='Lässig'&&br(be)!==br(sh),3,'Farbe','Gürtel und Lederschuhe haben verschiedene Farben. Braun zu Braun, Schwarz zu Schwarz.');
  return{n,bad}}
 const low=t=>t==='Uni'?t:t.toLowerCase(),und=l=>l.length>1?l.slice(0,-1).join(', ')+' und '+l.at(-1):l[0]||'';
 /* why it works: one line each for colour, material, cut and style */
@@ -239,8 +256,8 @@ function reasons(ps){ps=order(ps);const{bad}=judge(ps),cl=ps.filter(p=>p.cat!=='
  if(sh&&bot){const c=seen(sh),b=seen(bot);if(sh.mat==='Leder'&&c.C>9&&c.L<50)t+=' Die braunen Schuhe bringen Wärme rein.';else if(c.L<20&&b.L<32)t+=' Dunkle Schuhe zur dunklen Hose verlängern das Bein.'}row('Farbe',t);
  const ro=cl.filter(p=>TEX[p.mat]===2),sm=[...new Set(cl.filter(p=>!ro.includes(p)).map(p=>p.mat))].filter(Boolean);
  row('Material',cl.some(p=>p.mat==='Leinen')?`Leinen knittert, deshalb braucht es glatte Nachbarn wie ${und(sm.filter(m=>m!=='Leinen'))||'Stoff'}. So wirken die Falten gewollt.`:ro.length?`${ro[0].mat} ist grob, ${und(sm)} ${sm.length>1?'sind':'ist'} glatter. Genau dieser Unterschied macht den Look interessant.`:cl.some(p=>TEX[p.mat]===1)?`${und([...new Set(cl.map(p=>p.mat))])} haben ein ähnliches Gewicht. Nichts drängt sich vor.`:'Alles glatt und ruhig. Das ist schlicht, mit Strick oder Cord hätte es mehr Tiefe.');
- const fit=p=>p?.fit||(['Weit','Oversized','Boxy'].includes(p?.cut)?'Weit':'Gut'),wu=fit(u)!=='Gut'&&fit(u)!=='Eng',wb=fit(bot)!=='Gut'&&fit(bot)!=='Eng';
- t=!u||!bot?'Dafür fehlt noch ein Oberteil oder eine Hose.':u.coat?'Der lange Mantel zieht eine Linie von der Schulter bis zum Knie und streckt dich.':wu&&wb?'Oben und unten locker. Das klappt, weil das Oberteil kurz endet und die Taille sichtbar bleibt.':wu?'Oben locker, unten passend. So behält der Look Form.':wb?'Oben passend, unten weit. Das gibt den Beinen Platz und wirkt trotzdem ruhig.':'Oben und unten passend. Klassisch und sicher.';
+ const wu=['Boxy','Oversized'].includes(u?.cut),wb=bot?.cut==='Weit';
+ t=!u||!bot?'Dafür fehlt noch ein Oberteil oder eine Hose.':u.coat?'Der lange Mantel zieht eine Linie von der Schulter bis zum Knie und streckt dich.':wu&&wb?(u.kurz?'Oben und unten locker. Das klappt, weil das Oberteil kurz endet und die Taille sichtbar bleibt.':'Oben und unten locker. Steck das Oberteil vorne ein, dann bleibt die Taille sichtbar.'):wu?'Oben locker, unten passend. So behält der Look Form.':wb?'Oben passend, unten weit. Das gibt den Beinen Platz und wirkt trotzdem ruhig.':'Oben und unten passend. Klassisch und sicher.';
  if(ups.some(p=>['Hemdkragen','Polokragen'].includes(p.col)))t+=' Der Kragen gibt der Schulterlinie Halt.';row('Schnitt',t);
  const l=ps.filter(p=>!plain(p)).map(lvl),d=Math.max(...l)-Math.min(...l),a=l.reduce((x,y)=>x+y,0)/l.length;row('Stil',d?`Lässig und schick sind gemischt, aber nah genug beieinander. Insgesamt eher ${a>=1.6?'schick':'lässig'}.`:`Alle Teile sind ähnlich ${a>=1.6?'schick':'lässig'}, deshalb wirkt es wie aus einem Guss.`);return out}
 const whyList=ps=>`<dl class="why">${reasons(ps).map(x=>`<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="${x.ok?'passt':'passt nicht'}"><circle cx="12" cy="12" r="10" ${x.ok?'fill="currentColor"':''}/>${x.ok?'<path d="m7.5 12.3 3 3 6-6.3" stroke="var(--bg)"/>':'<path d="M12 7v6M12 16.6v.1"/>'}</svg><span><dt>${x.k}</dt><dd>${esc(x.t)}</dd></span></div>`).join('')}</dl>`;
@@ -259,30 +276,40 @@ function suggest(keep,occ,pal){const K=keep.map(piece).filter(Boolean),A=P.filte
   const soft=u.some(p=>['Strick','Sweat','Fleece'].includes(p.mat)),pr=ps.some(p=>p.print),t=deg(ps);
   if(occ==='Arbeit')n+=(a>=1.5?3:-5)-(pr?6:0);if(occ==='Schick')n+=(a>=1.75?4:-6)-(pr?6:0)-(s.mat!=='Leder'||s.form==='Lässig'?4:0);if(occ==='Date')n+=a>=1.4?2:-3;if(occ==='Gemütlich')n+=(soft?3:-4)+(s.form==='Lässig'?1:0)-(a>1.7?3:0);
   if(cold){const c=coat(ps);if(t>6&&!(c&&soft&&deg([c,...ps])<=6))n-=8}else if(S.wea==='Übergang')n-=t<4||t>15?5:0;else n-=t<13?8:0;rank.push([n+Math.random()*2.5,ids,u.map(p=>p.id).join()])}
- rank.sort((a,b)=>b[0]-a[0]);const got1=new Set(),top=rank.filter(q=>!got1.has(q[2])&&got1.add(q[2])).slice(0,12);return top.length?[...top[Math.random()*top.length|0][1],...K.filter(p=>p.cat==='acc').map(p=>p.id)]:null}
+ rank.sort((a,b)=>b[0]-a[0]);const got1=new Set(),top=rank.filter(q=>!got1.has(q[2])&&got1.add(q[2])).slice(0,12);if(!top.length)return null;const g=top[Math.random()*top.length|0][1],ka=K.filter(p=>p.cat==='acc').map(p=>p.id);return[...g,...ka,...extras([...g,...ka].map(piece))]}
 /* taste: every yes/no, rating, favourite and tagged picture moves the features of that outfit up or down */
-const wide=p=>p?.fit==='Weit'||p?.fit==='Oversized'||(!p?.fit&&p?.cut==='Weit'),TAGF={'i-weit':'b:Weit','i-rippe':'m:Strick','i-leder':'m:Leder','i-braun':'c:Braun'};
+const wide=p=>p?.cut==='Weit',TAGF={'i-weit':'b:Weit','i-rippe':'m:Strick','i-leder':'m:Leder','i-braun':'c:Braun'};
 const neck=ps=>{const t=ps.find(p=>p.cat==='top'),m=ps.find(p=>p.cat==='mid');return!!(t&&m&&seen(t).L>78&&seen(m).L<60)};
-function feats(ps){const b=ps.find(p=>p.cat==='bottom'),u=ps.filter(p=>['top','mid','outer'].includes(p.cat)),f=new Set(ps.map(p=>'p:'+p.id));if(b){f.add('b:'+(wide(b)?'Weit':'Normal'));f.add('c:'+b.cname)}for(const p of u){f.add('m:'+p.mat);f.add('c:'+p.cname);if(p.col&&!plain(p))f.add('k:'+p.col)}if(neck(ps))f.add('n:hell');if(ps.some(p=>p.cat==='acc'))f.add('a:acc');return f}
+function feats(ps){const b=ps.find(p=>p.cat==='bottom'),u=ps.filter(p=>['top','mid','outer'].includes(p.cat)),f=new Set(ps.map(p=>'p:'+p.id));if(b){f.add('b:'+(wide(b)?'Weit':'Normal'));f.add('c:'+b.cname)}for(const p of u){f.add('m:'+p.mat);f.add('c:'+p.cname);if(p.col&&!plain(p))f.add('k:'+p.col)}if(neck(ps))f.add('n:hell');if(ps.some(isCap))f.add('a:acc');return f}
 const sig=o=>(o.vote?{ja:1.5,vielleicht:0,nein:-2}[o.vote]:0)+(o.worn||[]).slice(-6).reduce((t,w)=>t+({gut:1.5,geht:-.5,nein:-2}[w.rate]??.4),0)+(o.fav?1.5:0);
 function taste(){const J=O.filter(o=>o.pieces?.length&&(o.vote||o.fav||o.worn?.length)),avg=J.length>3?J.reduce((t,o)=>t+sig(o),0)/J.length:0,m={};
  for(const o of J)for(const f of feats(psOf(o))){const e=m[f]??=[0,0];e[0]+=sig(o)-avg;e[1]++}
  const w={};for(const f in m)w[f]=m[f][0]/(m[f][1]+2);if(V.length)for(const t in TAGF)w[TAGF[t]]=(w[TAGF[t]]||0)+onV(t).length/V.length;return{w,m,n:J.length}}
 const TW={p:1,b:1,m:.8,c:.6,k:.6,n:1,a:.4},like=(t,ps)=>[...feats(ps)].reduce((s,f)=>s+(t.w[f]||0)*TW[f[0]],0);
-const FN={'b:Weit':'weite Hosen','b:Normal':'schmalere Hosen','n:hell':'Weiß am Hals','a:acc':'einen Akzent wie Cap oder Gürtel'},fname=f=>FN[f]||(f[0]==='k'?{Kapuze:'Kapuzen'}[f.slice(2)]||f.slice(2):f.slice(2));
+const FN={'b:Weit':'weite Hosen','b:Normal':'schmalere Hosen','n:hell':'Weiß am Hals','a:acc':'eine Cap als Akzent'},fname=f=>FN[f]||(f[0]==='k'?{Kapuze:'Kapuzen'}[f.slice(2)]||f.slice(2):f.slice(2));
 function learned(){const t=taste(),l=Object.keys(t.m).filter(f=>f[0]!=='p'&&t.m[f][1]>2).map(f=>[t.m[f][0]/(t.m[f][1]+2),fname(f)]).sort((a,b)=>b[0]-a[0]);return{n:t.n,up:l.filter(x=>x[0]>.3).slice(0,3).map(x=>x[1]),down:l.filter(x=>x[0]<-.3).slice(-2).map(x=>x[1])}}
+/* weather for the next hours. Only the rounded place is sent, and without a connection everything works as before */
+let W=null;const wNow=()=>W&&Date.now()-W.at<108e5?W:null;
+async function weather(){const l=M.loc;if(!window.KS||!l)return;if(M.w&&M.w.k===l.la+','+l.lo&&Date.now()-M.w.at<108e5)W=M.w;if(!wNow()||Date.now()-W.at>36e5)try{const q=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.la}&longitude=${l.lo}&hourly=apparent_temperature,precipitation_probability,precipitation&timezone=auto&forecast_days=2&timeformat=unixtime`)).json(),h=q.hourly,now=Date.now()/1e3-3600,i=h.time.map((t,i)=>t>=now&&t<now+43200?i:-1).filter(i=>i>=0),v=k=>i.map(j=>+h[k][j]||0),t=v('apparent_temperature');if(!t.length)return;
+  W={k:l.la+','+l.lo,at:Date.now(),lo:Math.round(Math.min(...t)),hi:Math.round(Math.max(...t)),rain:Math.max(...v('precipitation_probability'))>=55&&v('precipitation').reduce((a,b)=>a+b,0)>=.6};M={...M,w:W};db.doc('meta/app').set(M).catch(()=>{})}catch(e){}
+ if(wNow()&&!S.wset){const t=(W.lo+W.hi)/2;S.wea=t<9?'Winter':t<18?'Übergang':'Sommer'}draw()}
+const wText=w=>`${w.lo===w.hi?w.lo:w.lo+' bis '+w.hi}\u00a0°C${w.rain?', Regen':''}`;
 /* one pick for today: suits season and occasion, matches the taste, was not worn lately. Stays the same all day */
 const hash=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return(h%997)/997};
 function ranked(){const t=taste(),d=new Date,we=[0,6].includes(d.getDay()),k=d.toDateString();
  return O.filter(o=>live(o)&&!nope(o)&&!(stale(o)&&judge(psOf(o)).bad.length)&&suits(o,S.wea)&&(!S.occ||o.occ?.includes(S.occ))).map(o=>{const ps=psOf(o),l=last(o),a=l?ago(l.at):99;let n=judge(ps).n*.3+like(t,ps)+sig(o)*.8+Math.min(modelsOf(o.id).length,2)*.8+hash(k+o.id)*2;
-  if(a<8)n-=8;else if(a<15)n-=3;if(S.wea==='Winter'){const c=viewCoat(o);n+=Math.max(-1,Math.min(2,(6-deg(c?[c,...ps]:ps))*.3))}if(!S.occ)n+=o.occ?.includes('Alltag')?1.5:we&&o.occ?.includes('Gemütlich')?1.5:-1;
+  if(a<8)n-=8;else if(a<15)n-=3;{const c=viewCoat(o),q=deg(c?[c,...ps]:ps),w=wNow();if(w){n-=Math.max(0,q-w.lo-3)*.6+Math.max(0,w.lo-14-q)*.3;if(w.rain&&(c?[c,...ps]:ps).some(p=>p.mat==='Nylon'))n+=2.5}else if(S.wea==='Winter')n+=Math.max(-1,Math.min(2,(6-q)*.3))}if(!S.occ)n+=o.occ?.includes('Alltag')?1.5:we&&o.occ?.includes('Gemütlich')?1.5:-1;
   for(const p of ps){if(!['top','mid'].includes(p.cat))continue;const w=wears(p.id)[0];if(w&&ago(w)<3)n-=1.5}return[n,o]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 const onNow=()=>O.find(o=>live(o)&&last(o)&&ago(last(o).at)===0),waits=()=>O.filter(o=>live(o)&&last(o)&&!last(o).rate&&ago(last(o).at)>0&&ago(last(o).at)<15).sort((a,b)=>last(b).at-last(a).at)[0];
 function hoy(){const q=waits(),on=onNow(),rk=on?[]:ranked(),o=on||rk.find(o=>!S.not.includes(o.id)),rt=(id)=>`<div class="three">${Object.keys(RATE).map(r=>`<button class="chip" data-h="rate" data-id="${esc(id)}" data-r="${r}">${RATE[r]}</button>`).join('')}</div>`;
  let h=q?`<div class="ask"><p>Wie war „${esc(q.name)}“ ${dayN(last(q).at)}?</p>${rt(q.id)}</div>`:'';
  if(!o)return h+(rk.length?`<div class="ask"><p>Das waren alle für heute.</p><div class="chips"><button class="btn" data-h="again">Von vorn</button><button class="btn full" id="fresh">Neue Idee</button></div></div>`:'');
- const ps=psOf(o),c=viewCoat(o),r=rated(o),why=[modelsOf(o.id).length&&'Nach einem deiner Vorbilder.',r?.rate==='gut'?'Hat sich zuletzt gut angefühlt.':o.fav?'Einer deiner Favoriten.':o.vote==='ja'?'Du würdest es tragen.':'',last(o)?`Zuletzt ${dayN(last(o).at)}.`:'Noch nie getragen.',S.wea!=='Sommer'&&`Reicht bis etwa ${deg(c?[c,...ps]:ps)} °C.`].filter(Boolean).slice(0,3);
- return h+`<div class="hoy"><button class="o" data-o="${esc(o.id)}" aria-label="${esc(o.name)} ansehen">${lay(viewIds(o),o.tuck)}</button><div class="tx"><span class="mute">${on?'Heute trägst du':'Vorschlag für heute'}</span><h2>${esc(o.name)}</h2>${on?'':`<p class="mute">${esc(why.join(' '))}</p>`}${on?(last(o).rate?`<p>Wie es war: ${RATE[last(o).rate]}</p>`:`<p>Wie fühlt es sich an?</p>${rt(o.id)}<button class="ln" data-h="undo" data-id="${esc(o.id)}">Doch nicht angezogen</button>`):`<div class="act"><button class="btn full" data-h="wear" data-id="${esc(o.id)}">Ziehe ich an</button><button class="btn" data-h="next" data-id="${esc(o.id)}">Anderes</button></div><button class="ln" data-h="nein" data-id="${esc(o.id)}">Nicht mein Ding</button>`}</div></div>`}
+ const ps=psOf(o),c=viewCoat(o),r=rated(o),w=wNow(),dg=deg(c?[c,...ps]:ps),why=[modelsOf(o.id).length&&'Nach einem deiner Vorbilder.',r?.rate==='gut'?'Hat sich zuletzt gut angefühlt.':o.fav?'Einer deiner Favoriten.':o.vote==='ja'?'Du würdest es tragen.':'',last(o)?`Zuletzt ${dayN(last(o).at)}.`:'Noch nie getragen.',w?(dg>w.lo+3?`Für ${w.lo}\u00a0°C etwas dünn, zieh eine Schicht drunter.`:'Warm genug für heute.')+(w.rain&&!(c?[c,...ps]:ps).some(p=>p.mat==='Nylon')?' Schirm mitnehmen.':''):S.wea!=='Sommer'&&`Reicht bis etwa ${dg}\u00a0°C.`].filter(Boolean).slice(0,3);
+ return h+`<div class="hoy"><button class="o" data-o="${esc(o.id)}" aria-label="${esc(o.name)} ansehen">${lay(viewIds(o),o.tuck)}</button><div class="tx"><span class="mute hl">${on?'Heute trägst du':'Vorschlag für heute'}${window.KS?`<button data-h="ort">${w?wText(w):M.loc?esc(M.loc.n):'Wetter einschalten'}</button>`:''}</span><h2>${esc(o.name)}</h2>${on?'':`<p class="mute">${esc(why.join(' '))}</p>`}${on?(last(o).rate?`<p>Wie es war: ${RATE[last(o).rate]}</p>`:`<p>Wie fühlt es sich an?</p>${rt(o.id)}<button class="ln" data-h="undo" data-id="${esc(o.id)}">Doch nicht angezogen</button>`):`<div class="act"><button class="btn full" data-h="wear" data-id="${esc(o.id)}">Ziehe ich an</button><button class="btn" data-h="next" data-id="${esc(o.id)}">Anderes</button></div><button class="ln" data-h="nein" data-id="${esc(o.id)}">Nicht mein Ding</button>`}</div></div>`}
+/* belt and watch that go with the shoes; only one of each, never against the rules */
+function extras(ps){const sh=ps.find(p=>p.cat==='shoes');if(!sh)return[];const A=P.filter(p=>p.cat==='acc'&&!p.away&&!p.todo),bn=p=>{const c=seen(p);return c.C>6&&c.h>10&&c.h<100},lea=sh.mat==='Leder'&&sh.form!=='Lässig',b=lea&&bn(sh),a=ps.filter(p=>!plain(p)&&p.cat!=='acc').map(lvl),chic=a.reduce((x,y)=>x+y,0)/a.length>=1.5,out=[];
+ if(!ps.some(isBelt)&&(lea||ps.some(p=>p.cat==='top')&&!ps.some(p=>p.cat==='mid'||p.cat==='outer'))){const q=A.find(p=>isBelt(p)&&bn(p)===b);if(q)out.push(q.id)}
+ if(!ps.some(p=>p.cut==='Uhr')){const u=A.filter(p=>p.cut==='Uhr'&&bn(p)===b);const q=u.filter(p=>(lvl(p)>=2)===chic)[0]||(chic?u[0]:null);if(q)out.push(q.id)}return out}
 const autoTuck=ps=>ps.some(p=>p.cat==='top')&&ps.some(p=>p.cat==='mid');
 const cover=o=>mine(o)&&!viewCoat(o)?`<span class="lay"><img class="me" src="${src(mine(o))}" alt="Dein Foto: ${esc(o.name)}" loading="lazy"></span>`:lay(viewIds(o),o.tuck);
 const ocard=o=>`<button class="out" data-o="${esc(o.id)}">${cover(o)}<h3>${esc(o.name)}</h3><span class="mute">${esc([o.fav&&'Favorit',rated(o)?'Getragen: '+RATE[rated(o).rate]:last(o)&&'Getragen '+dayN(last(o).at),!last(o)&&o.vote&&'Würde ich tragen: '+VOTE[o.vote]].filter(Boolean).join(', ')||(o.occ||[]).join(', '))}${stale(o)?`<br>${judge(psOf(o)).bad.length?'Neue Farbe passt nicht':'Neue Farbe passt'}`:''}${viewCoat(o)?`<br>+ ${esc(lb(viewCoat(o)))}`:''}</span></button>`;
@@ -312,13 +339,14 @@ async function pull(id){try{const q=await fetch(src(id));if(!q.ok)throw 0;return
 /* saving is a step of its own: a phone only opens its share sheet right after a tap */
 async function backup(){S.bbusy=1;const c=BC(),ids=blobs(c),im={};let miss=0;for(const[n,id]of ids.entries()){if(n%8===0){S.bk=`Bilder werden gesammelt, ${n} von ${ids.length}.`;draw()}try{im[id]=await pull(id)}catch(e){miss++}}
  BF={filename:`Kleiderschrank ${new Date().toLocaleDateString('sv-SE')}.json`,data:JSON.stringify({app:'kleiderschrank',at:Date.now(),docs:c,images:im})};S.bk=`Fertig, ${P.length} Teile und ${ids.length-miss} Bilder.${miss?` ${miss} ${miss===1?'Bild ließ':'Bilder ließen'} sich nicht laden.`:''}`;S.bbusy=0;draw()}
-async function bksave(){const f=BF;try{await dl.save(f);BF=null;S.bk='';M.backup=Date.now();db.doc('meta/app').set({backup:M.backup}).catch(()=>{})}catch(e){S.bk=e?.code==='declined'?'Nicht gespeichert.':'Speichern geht hier gerade nicht. Öffne die App in Safari und versuch es noch mal.';if(e?.code!=='declined')BF=null}draw()}
+async function bksave(){const f=BF;try{await dl.save(f);BF=null;S.bk='';M.backup=Date.now();db.doc('meta/app').set(M).catch(()=>{})}catch(e){S.bk=e?.code==='declined'?'Nicht gespeichert.':'Speichern geht hier gerade nicht. Öffne die App in Safari und versuch es noch mal.';if(e?.code!=='declined')BF=null}draw()}
 async function pick(f){if(S.tab!=='pieces'){S.tab='pieces';draw()}try{const d=JSON.parse(await f.text());if(d.app!=='kleiderschrank'||!d.docs)throw 0;RF=d}catch(e){S.bk='Das ist keine Sicherung aus dieser App.';return draw()}
  if(!P.length&&!O.length)return restore(1);S.rsure=0;S.bk=`Sicherung vom ${new Date(RF.at).toLocaleDateString('de-DE')} mit ${RF.docs.pieces?.length||0} Teilen.`;draw()}
 async function restore(all){const d=RF;RF=null;S.bbusy=1;let n=0;const c=BC(),map={},say2=t=>{S.bk=t;if(n%10===0)draw()};say2('Wird geladen.');try{const have=await as.list().then(l=>new Set(l.assets.map(a=>a.id))).catch(()=>new Set(blobs(c)));
   for(const k of Object.keys(c)){const l=(d.docs[k]||[]).filter(q=>/^[\w-]{1,64}$/.test(q?.id));for(const{id,...doc}of l){if(!all&&c[k].some(q=>q.id===id))continue;for(const b of blobs(doc))if(!map[b]&&!have.has(b)&&/^data:image\/(webp|png|jpeg);base64,/.test(d.images?.[b]||'')){const[h,x]=d.images[b].split(','),u=Uint8Array.from(atob(x),q=>q.charCodeAt(0));map[b]=(await as.upload(new Blob([u],{type:h.slice(5,h.indexOf(';'))}))).id}
    await db.doc(k+'/'+id).set(JSON.parse(JSON.stringify(doc).replace(/"([0-9a-f]{32})"/g,(q,b)=>map[b]?`"${map[b]}"`:q)));n++;say2(`${n} Einträge geladen.`)}
    if(all&&l.length)for(const q of c[k])if(!l.some(p=>p.id===q.id))await db.doc(k+'/'+q.id).delete()}
+  if(all&&window.KS){const keep=new Set(Object.keys(c).flatMap(k=>blobs(d.docs[k]||[])).map(b=>map[b]||b));for(const id of have)if(!keep.has(id))await as.delete(id).catch(()=>{})}
   S.bk=n?`Fertig, ${n} ${n===1?'Eintrag':'Einträge'} geladen.`:'Es fehlt nichts, alles ist noch da.'}catch(e){S.bk=n?`Nach ${n} Einträgen abgebrochen. Du kannst es einfach noch mal starten.`:'Laden hat nicht geklappt. Versuch es noch mal.'}S.bbusy=0;draw()}
 
 /* to-do list: photo wishes live on the piece, everything else in its own collection */
@@ -333,12 +361,12 @@ function drawTodo(ready){if(!ready)return;const c=colQ().length,v=voteQ().length
  $('todos').innerHTML=ul('Sonstiges',k(''))+ul('Kaufen',k('kauf'))+ul('Fotos',k('foto')+phoL(false).map(ofP).join(''),'<button class="btn" id="phototips">So wird ein Foto gut</button>')+(dn.length?`<details class="dn" ${S.dn?'open':''}><summary>Erledigt (${dn.length})</summary><ul class="tl">${dn.join('')}</ul></details>`:'')}
 
 /* ideas: recommended pieces (shown on the person's own clothes), target looks and palettes */
-const items=()=>I.filter(i=>i.kind==='teil'),looks=()=>I.filter(i=>i.kind==='look'&&i.pieces.every(piece)),listed=i=>T.find(t=>t.idea===i&&!t.done);
+const items=()=>I.filter(i=>i.kind==='teil'&&!i.have),looks=()=>I.filter(i=>i.kind==='look'&&i.pieces.every(piece)),listed=i=>T.find(t=>t.idea===i&&!t.done);
 const lcard=(name,ids,attr='',t)=>`<${attr?'button':'div'} class="out" ${attr}>${lay(ids,t)}<h3>${esc(name)}</h3>${attr?`<span class="mute">${(n=>n+(n===1?' neues Teil':' neue Teile'))(ids.map(piece).filter(p=>p?.kind).length)}, Rest aus deinem Schrank</span>`:''}</${attr?'button':'div'}>`;
 /* pictures the person likes: tags name the pieces in them, link ties them to an own outfit or a target look */
 const target=v=>v.link&&(O.find(o=>o.id===v.link)||I.find(i=>i.id===v.link&&i.kind==='look')),modelsOf=id=>V.filter(v=>v.link===id),onV=id=>V.filter(v=>v.tags?.includes(id));
 const vpic=v=>`<button class="vp" data-insp="${esc(v.id)}" aria-label="Vorbild ${V.indexOf(v)+1} ansehen"><img src="${src(v.img)}" alt="" loading="lazy"></button>`;
-const SMALL=[['k-hand','Schwarze Lederhandschuhe','Halten warm und machen jeden Mantel edler. '],['k-tie','Schmale dunkle Strickkrawatte','Unter Strick und Jacke getragen, wirkt lässig statt nach Büro. '],['k-sun','Schlichte dunkle Sonnenbrille','Schmaler, eckiger Rahmen. Etwas ab dem Frühling.']];
+const SMALL=[['k-hand','Schwarze Lederhandschuhe','Halten warm und machen jeden Mantel edler. '],['k-tie','Schmale dunkle Strickkrawatte','Unter Strick und Jacke getragen, wirkt lässig statt nach Büro. ']];
 function drawIdeas(ready){if(!ready)return;
  const vx=$('vr')?.scrollLeft||0;$('ideas').innerHTML=`<h2 style="margin-top:14px">Deine Vorbilder</h2>${V.length?`<div class="vr" id="vr">${V.slice().reverse().map(vpic).join('')}</div>`:'<p>Sammle hier Outfits, die dir gefallen. Du kannst sie dann mit deinen eigenen verknüpfen.</p>'}<label class="btn va" for="inspf">${S.vbusy?'Wird gespeichert …':'Bilder hinzufügen'}<input class="vh" id="inspf" type="file" accept="image/*" multiple ${S.vbusy?'disabled':''}></label>`+(looks().length?`<h2>So könnte es aussehen</h2><div class="outs">${looks().map(l=>lcard(l.name,l.pieces,`data-look="${esc(l.id)}"`,l.tuck)).join('')}</div>`:'')
  +`<h2>Dein Stil in fünf Griffen</h2><ul class="ck"><li><b>Hose hoch und weit.</b> Bund auf Taillenhöhe, Stoff fällt gerade bis auf den Schuh.</li><li><b>Oberteil kurz oder eingesteckt.</b> Vorne reicht, hinten darf es locker fallen.</li><li><b>Weiß am Hals.</b> Ein weißes Shirt oder ein Hemdkragen unter dunklem Strick. Kostet nichts und wirkt sofort gepflegt.</li><li><b>Struktur statt Logo.</b> Rippstrick, Leder, Cord oder Wolle, höchstens zwei davon.</li><li><b>Ein Abschluss.</b> Gürtel, Cap oder Uhr machen aus Kleidung ein Outfit.</li></ul>`
@@ -347,7 +375,7 @@ function drawIdeas(ready){if(!ready)return;
  +`<h2>Kleinigkeiten</h2><ul class="tl">${SMALL.map(([k,t,x],i)=>`<li class="td"><div class="tt"><span><b>${t}</b><span class="mute">${x}</span></span></div><button class="btn sm" data-small="${i}" ${listed(k)?'disabled':''}>${listed(k)?'Gemerkt':'Merken'}</button></li>`).join('')}</ul>`
  +`<h2>Deine Farbpaletten</h2><div class="pl">${PAL.map((p,i)=>`<button data-pal="${i}">${bar(p)}<b>${esc(p.n)}</b><span class="mute">${esc(p.t)}</span></button>`).join('')}</div>`
  +`<h2>Lieber nicht zusammen</h2><ul class="tl">${NOPE.map(([a,b,t,x])=>`<li class="np"><span class="pal"><i style="flex:1;background:${NAMES[a]}"></i><i style="flex:1;background:${NAMES[b]}"></i></span><span><b>${t}</b><span class="mute">${x}</span></span></li>`).join('')}</ul>`
- +`<h2>Davon hast du genug</h2><p>Hoodies, Jeansjacken und schwarze Jacken. Ein weiteres Teil davon ergibt kaum neue Outfits.</p><button class="big" style="margin-top:28px" id="rules"><b>Warum passt was zusammen?</b>Fünf einfache Regeln, mit denen du selbst kombinieren kannst.</button>`;if(vx&&$('vr'))$('vr').scrollLeft=vx}
+ +`<h2>Davon hast du genug</h2><p>T-Shirts, Hoodies, Jeansjacken und schwarze Jacken. Ein weiteres Teil davon ergibt kaum neue Outfits.</p><button class="big" style="margin-top:28px" id="rules"><b>Warum passt was zusammen?</b>Fünf einfache Regeln, mit denen du selbst kombinieren kannst.</button>`;if(vx&&$('vr'))$('vr').scrollLeft=vx}
 const models=(id,me)=>{const l=modelsOf(id);return l.length?`<div><h3 style="margin-bottom:12px">${me?'Vorbild und du':'Dein Vorbild'}</h3><div class="vr">${me?`<span class="vp"><img src="${src(me)}" alt="Dein Spiegelfoto"></span>`:''}${l.map(vpic).join('')}</div>${me||id[0]==='i'?'':'<p class="mute" style="margin-top:8px">Zieh es an und tippe auf „Getragen“. Mit Spiegelfoto siehst du beides nebeneinander.</p>'}</div>`:''};
 
 /* dialogs */
@@ -364,15 +392,18 @@ function show(keep){
  }else if(x.t==='piece'){
   $('dt').textContent=x.cq?`Farbe, noch ${colQ().length}`:x.check?`Noch ${checkQ().length} zu prüfen`:lb(d);const A=d.adj||{w:0,b:0},cut=CUT[d.cat]||[],used=O.filter(o=>live(o)&&o.pieces.includes(x.id));
   h=`<div class="photo ${x.cq?'sm':''}" style="${tint(d.color,9)}" id="photo">${art(d)}</div>
-  ${x.cq?`<p class="name" id="lb">${esc(lb(d))}</p>`:''}${!x.cq&&d.pho&&!d.phod?`<p class="tip"><b>Besseres Foto</b>${esc(d.pho)}</p>`:''}${x.id&&d.img&&!x.cq?`<div class="chips"><button type="button" class="btn ${d.bg?'full':''}" data-a="edit-photo">${d.bg?'Hintergrund entfernen':'Foto bearbeiten'}</button>${d.rev&&piece(d.rev)?'<button type="button" class="btn" data-a="flip">Andere Seite</button>':''}<button type="button" class="btn" data-a="pho">${d.pho&&!d.phod?'Foto ist gut so':'Neues Foto merken'}</button></div>`:''}${d.ask&&!x.cq?`<p class="tip"><b>Hier bin ich unsicher</b>${esc(d.ask)}</p>`:''}<div class="box">${x.cq?'':`<input class="in name" id="i-name" data-i="name" aria-label="Name ohne Farbe" value="${esc(d.name)}" placeholder="Name ohne Farbe, z. B. Hemd" autocomplete="off">`}
+  ${x.cq?`<p class="name" id="lb">${esc(lb(d))}</p>`:''}${!x.cq&&d.pho&&!d.phod?`<p class="tip"><b>Besseres Foto</b>${esc(d.pho)}</p>`:''}${x.id&&!x.cq?`<div class="chips"><label class="btn lk2" for="swap">${x.busy?'Wird freigestellt …':d.img?'Neues Foto':'Foto wählen'}<input class="vh" id="swap" type="file" accept="image/*" ${x.busy?'disabled':''}></label>${d.img?`<button type="button" class="btn ${d.bg?'full':''}" data-a="edit-photo">${d.bg?'Hintergrund entfernen':'Nachbessern'}</button>`:''}${d.rev&&piece(d.rev)?'<button type="button" class="btn" data-a="flip">Andere Seite</button>':''}</div>`:''}${d.ask&&!x.cq?`<p class="tip"><b>Hier bin ich unsicher</b>${esc(d.ask)}</p>`:''}<div class="box">${x.cq?'':`<input class="in name" id="i-name" data-i="name" aria-label="Name ohne Farbe" value="${esc(d.name)}" placeholder="Name ohne Farbe, z. B. Hemd" autocomplete="off">`}
   <button type="button" class="line" data-a="col" aria-expanded="${!!x.col}"><span class="dot" id="dot" style="background:${hex(d.color)}"></span><span id="cn">${esc(d.cname)}</span><em>${x.cq?'':x.col?'Fertig':'Farbe anpassen'}</em></button>
   ${x.col?`<div class="sw" aria-label="Farbpalette">${Object.keys(NAMES).map(n=>`<button type="button" data-sw="${n}" aria-label="${n}" title="${n}" aria-pressed="${d.cname===n}" style="background:${NAMES[n]}"></button>`).join('')}</div>${d.img?`<p class="mute">Tippe im Foto auf den Stoff, um die Farbe dort zu nehmen. Stimmt das Licht nicht, korrigiere es hier.</p><label class="sl" for="i-w">Wärme<input type="range" id="i-w" data-adj="w" min="-50" max="50" value="${A.w}"></label><label class="sl" for="i-b">Helligkeit<input type="range" id="i-b" data-adj="b" min="-50" max="50" value="${A.b}"></label>`:''}`:''}</div>
-  ${x.cq?'':`${d.cat==='acc'||d.cat==='shoes'?'':fs('Wie locker sitzt es an dir?',`<div class="fits">${Object.entries(d.cat==='bottom'?FIT:FITT).map(([k,t])=>`<button type="button" class="chip" data-k="fit" data-v="${k}" aria-pressed="${d.fit===k}"><b>${k}</b>${t}</button>`).join('')}</div>`)}
-  ${['top','mid','outer'].includes(d.cat)?fs('Kragen',chips('col',COL,d.col)):''}
-  <div class="box"><button type="button" class="line" data-a="more" aria-expanded="${!!x.more}"><span>${esc([ONE[d.cat],d.mat,d.cut,d.size&&'Größe '+d.size].filter(Boolean).join(', '))}</span><em>${x.more?'Fertig':'Ändern'}</em></button></div>
-  ${x.more?fs('Kategorie',`<div class="chips">${Object.keys(ONE).map(c=>`<button type="button" class="chip" data-k="cat" data-v="${c}" aria-pressed="${d.cat===c}">${ONE[c]}</button>`).join('')}</div>`)+(cut.length?fs('Schnitt',chips('cut',cut,d.cut)):'')+fs('Material',chips('mat',MAT,d.mat))+fs('Stil',chips('form',STYLE,d.form))+field('size','Größe',d.size)+field('note','Notiz',d.note,'z. B. Ärmel etwas zu lang')+`<div class="box">${swap(d.img?'Foto ersetzen':'Foto wählen')}${x.id&&['top','mid','outer'].includes(d.cat)?`<label class="btn" style="display:flex;align-items:center;justify-content:center" for="swapo">${d.open?'Offenes Foto ersetzen':'Foto im offenen Zustand'}<input class="vh" id="swapo" type="file" accept="image/*"></label>`:''}</div>`+(x.id?`<div class="chips"><button type="button" class="btn" data-a="away">${d.away?'Wieder in den Schrank':'Aussortieren'}</button><button class="btn" data-a="del">${x.sure?'Wirklich löschen':'Löschen'}</button></div>`:''):''}
+  ${x.cq?'':`${d.cat==='shoes'||!cut.length?'':d.cat==='acc'?fs('Was ist es?',chips('cut',cut,d.cut)):fs('Passform',`<div class="fits">${cut.map(k=>`<button type="button" class="chip" data-k="cut" data-v="${k}" aria-pressed="${d.cut===k}"><b>${k}</b>${CT[k]}</button>`).join('')}</div>${d.cat==='bottom'?'':`<button type="button" class="chip" style="margin-top:8px" data-a="kurz" aria-pressed="${!!d.kurz}">Kurz geschnitten</button>`}`)}
+  ${['top','mid','outer'].includes(d.cat)?fs('Kragen',chips('col',COL,d.col)):''}${['mid','outer'].includes(d.cat)||d.cat==='top'&&d.col==='Hemdkragen'?fs('Vorne offen tragbar?',chips('zu',['Nein','Halb','Ganz'],d.zu)):''}
+  <div class="box"><button type="button" class="line" data-a="more" aria-expanded="${!!x.more}"><span>${esc([ONE[d.cat],d.mat,d.cat==='shoes'&&d.cut,d.size&&'Größe '+d.size].filter(Boolean).join(', '))}</span><em>${x.more?'Fertig':'Ändern'}</em></button></div>
+  ${x.more?fs('Kategorie',`<div class="chips">${Object.keys(ONE).map(c=>`<button type="button" class="chip" data-k="cat" data-v="${c}" aria-pressed="${d.cat===c}">${ONE[c]}</button>`).join('')}</div>`)+(d.cat==='shoes'?fs('Schnitt',chips('cut',cut,d.cut)):'')+fs('Material',chips('mat',MAT,d.mat))+fs('Stil',chips('form',STYLE,d.form))+field('size','Größe',d.size)+field('note','Notiz',d.note,'z. B. Ärmel etwas zu lang')+`<div class="box">${x.id?'':swap('Foto wählen')}${x.id&&['top','mid','outer'].includes(d.cat)?`<label class="btn" style="display:flex;align-items:center;justify-content:center" for="swapo">${d.open?'Offenes Foto ersetzen':'Foto im offenen Zustand'}<input class="vh" id="swapo" type="file" accept="image/*"></label>`:''}</div>`+(x.id?`<div class="chips"><button type="button" class="btn" data-a="away">${d.away?'Wieder in den Schrank':'Aussortieren'}</button>${d.img?`<button type="button" class="btn" data-a="pho">${d.pho&&!d.phod?'Foto ist gut so':'Neues Foto merken'}</button>`:''}<button class="btn" data-a="del">${x.sure?'Wirklich löschen':'Löschen'}</button></div>`:''):''}
   ${x.id&&d.cat!=='acc'?`<p class="mute">${(w=>w.length?`${w.length===1?'Einmal':w.length+'-mal'} getragen, zuletzt ${dayN(w[0])}.`:'Noch nicht getragen.')(wears(x.id))}</p>${d.todo||d.away?'':'<button type="button" class="btn" data-a="with">Outfit damit vorschlagen</button>'}`:''}${used.length?`<div><h3 style="margin-bottom:12px">Outfits damit</h3><div class="outs">${used.map(ocard).join('')}</div></div>`:''}`}`;
   f=(x.check||x.cq?'<button class="btn" data-a="skip">Später</button>':'')+`<button class="btn full" data-a="save">${x.check||x.cq?'Passt, weiter':'Speichern'}</button>`;
+ }else if(x.t==='ort'){
+  $('dt').textContent='Wetter';
+  h=`<p>${M.loc?`Eingestellt: ${esc(M.loc.n)}${wNow()?`, gefühlt ${wText(wNow())}`:''}.`:'Mit deinem Ort richtet sich der Tagesvorschlag nach der gefühlten Temperatur und nach Regen.'}</p><div><label class="lab" for="i-ort">Ort</label><input class="in" id="i-ort" placeholder="z. B. Hamburg" autocomplete="off" enterkeyhint="done"></div><div class="chips"><button class="btn full" data-a="ort">${x.busy?'Wird gesucht …':'Ort übernehmen'}</button><button class="btn" data-a="gps">Meinen Standort nutzen</button>${M.loc?'<button class="btn" data-a="noort">Ausschalten</button>':''}</div><p class="mute">Gesendet wird nur der ungefähre Ort. Ohne Internet läuft alles wie gewohnt, dann zählt die Jahreszeit. Wetterdaten von <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>.</p>`;
  }else if(x.t==='rules'){
   $('dt').textContent='Fünf Regeln';
   h='<ol class="rules"><li><b>Eine Hauptfarbe</b>Ein kräftiger Ton oder ein Muster pro Outfit, der Rest in Schwarz, Grau, Braun, Navy oder Weiß. Dein roter Pullover wirkt am stärksten zwischen schwarzen Sachen.</li><li><b>Grob neben glatt</b>Strick, Cord oder Teddy brauchen glatte Stoffe daneben. Zwei grobe Stoffe wirken schwer, nur glatte schnell langweilig.</li><li><b>Stoffe aus einer Jahreszeit</b>Leinen passt zu Baumwolle und leichten Schuhen, nicht zu Wolle und Boots.</li><li><b>Eins weit, eins ruhig</b>Zur weiten Hose ein Oberteil, das passt oder kurz endet. Kragen und klare Schulternähte geben Halt.</li><li><b>Schick nur eine Stufe mischen</b>Hoodie zu Stoffhose geht, Hoodie unter dem feinen Mantel mit Derbys eher nicht.</li></ol><p class="mute">Bei jedem Outfit steht unter „Warum es passt“, wie die Regeln dort greifen. Beim Kombinieren siehst du es sofort.</p>';
@@ -408,7 +439,7 @@ function show(keep){
   <div class="chips">${[['wand','Fläche weg'],['erase','Radieren'],['back','Zurückholen']].map(([k,t])=>`<button class="chip" data-a="tool" data-r="${k}" aria-pressed="${T===k}">${t}</button>`).join('')}</div>
   <p class="mute">${{wand:'Tippe auf den Hintergrund. Alles Ähnliche, das zusammenhängt, verschwindet.',erase:'Mit dem Finger wegwischen, was nicht dazugehört.',back:'Mit dem Finger zurückholen, was gerade zu viel gelöscht wurde.'}[T]}</p>
   <label class="sl" for="i-es">${T==='wand'?'Stärke':'Größe'}<input type="range" id="i-es" min="5" max="100" value="${T==='wand'?x.tol:x.size}"></label>
-  <div class="chips"><button class="btn" data-a="auto">Automatisch</button><button class="btn" data-a="turn">Drehen</button><button class="btn" data-a="zoom">${x.z>1?'Verkleinern':'Vergrößern'}</button><button class="btn" data-a="undo">Rückgängig</button></div>`;
+  <div class="chips"><button class="btn" data-a="auto">Automatisch</button><button class="btn" data-a="turn">Drehen</button><button class="btn" data-a="zoom">${x.z>1?'Verkleinern':'Vergrößern'}</button><button class="btn" data-a="undo">Rückgängig</button>${x.k==='img'?`<label class="btn lk2" for="swap">${x.busy?'Wird freigestellt …':'Anderes Foto'}<input class="vh" id="swap" type="file" accept="image/*" ${x.busy?'disabled':''}></label>`:''}</div>`;
   f=`<button class="btn full" data-a="edsave">${x.busy?'Wird gespeichert …':'Foto speichern'}</button>`;
  }else if(x.t==='vote'){
   const o=O.find(o=>o.id===x.id);if(!o)return go(null);$('dt').textContent=o.name;
@@ -421,7 +452,7 @@ function show(keep){
    h=(x.wimg?`<span class="lay" style="width:58%;margin:0 auto"><img class="me" src="${src(x.wimg)}" alt="Dein Spiegelfoto"></span>`:'')+swap(x.busy?'Foto wird gespeichert …':x.wimg?'Anderes Foto':'Spiegelfoto hinzufügen')+`<p class="mute">Das Foto ist optional. Ganzer Körper mit Schuhen, immer an derselben Stelle, dann kannst du gut vergleichen.</p>`+fs('Hast du dich darin wohlgefühlt?',`<div class="three">${Object.keys(RATE).map(r=>`<button type="button" class="chip" data-a="rate" data-r="${r}" ${x.busy?'disabled':''}>${RATE[r]}</button>`).join('')}</div>`);
   }else{
    $('dt').textContent=o.name;const w=last(o);
-   const ps=psOf(o),t0=deg(ps),ct=coat(ps),sp=spoil(o),nc=stale(o);h=(mine(o)?`<span class="lay"><img class="me" src="${src(mine(o))}" alt="Dein Foto: ${esc(o.name)}"></span>`:'')+lay(viewIds(o),o.tuck)+models(o.id,mine(o))+(nc?`<p class="tip"><b>Neue Farbe: ${esc(und(o.pieces.map(piece).filter(p=>p&&o.cols[p.id]&&o.cols[p.id]!==p.cname).map(lb)))}</b>Unten steht, ob es noch passt.</p>`:o.why?`<div><h3 style="margin-bottom:6px">Die Idee</h3><p style="font-size:18px">${esc(o.why)}</p></div>`:'')+`<div><h3 style="margin-bottom:14px">${judge(ps).bad.length?'Was passt und was nicht':'Warum es passt'}</h3>${whyList(ps)}</div>`+(o.tip?`<p class="tip"><b>So trägst du es</b>${esc(o.tip)}</p>`:'')+(sp?`<details class="dn"><summary>So würde es nicht passen</summary><div class="no">${lay(sp.ids,o.tuck)}<p><b>Mit ${esc(lb(sp.q))}</b><br>${esc(sp.t)}</p></div></details>`:'')+`<p class="mute">Reicht bis etwa ${t0} °C${ct&&t0>4?`, mit ${esc(lb(ct))} bis etwa ${deg([ct,...ps])} °C`:''}. Geschätzt.${w?`<br>${o.worn.length===1?'Einmal':o.worn.length+'-mal'} getragen, zuletzt ${dayN(w.at)}${rated(o)?': '+RATE[rated(o).rate]:''}.`:''}</p>${fs('Würdest du es tragen?',`<div class="three">${Object.keys(VOTE).map(v=>`<button type="button" class="chip" data-a="ovote" data-r="${v}" aria-pressed="${o.vote===v}">${VOTE[v]}</button>`).join('')}</div>`)}<div class="row">${o.pieces.map(piece).filter(Boolean).map(p=>card(p,' ')).join('')}</div><div class="chips"><button class="btn" data-a="fav">${o.fav?'Kein Favorit mehr':'Als Favorit merken'}</button><button class="btn" data-a="edit">Ändern</button><button class="btn" data-a="del">${x.sure?'Wirklich löschen':'Löschen'}</button></div>`;
+   const ps=psOf(o),t0=deg(ps),ct=coat(ps),sp=spoil(o),nc=stale(o);h=(mine(o)?`<span class="lay"><img class="me" src="${src(mine(o))}" alt="Dein Foto: ${esc(o.name)}"></span>`:'')+lay(viewIds(o),o.tuck)+models(o.id,mine(o))+(nc?`<p class="tip"><b>Neue Farbe: ${esc(und(o.pieces.map(piece).filter(p=>p&&o.cols[p.id]&&o.cols[p.id]!==p.cname).map(lb)))}</b>Unten steht, ob es noch passt.</p>`:o.why?`<div><h3 style="margin-bottom:6px">Die Idee</h3><p style="font-size:18px">${esc(o.why)}</p></div>`:'')+`<div><h3 style="margin-bottom:14px">${judge(ps).bad.length?'Was passt und was nicht':'Warum es passt'}</h3>${whyList(ps)}</div>`+(o.tip?`<p class="tip"><b>So trägst du es</b>${esc(o.tip)}</p>`:'')+(sp?`<details class="dn"><summary>So würde es nicht passen</summary><div class="no">${lay(sp.ids,o.tuck)}<p><b>Mit ${esc(lb(sp.q))}</b><br>${esc(sp.t)}</p></div></details>`:'')+`<p class="mute">Reicht bis etwa ${t0} °C${ct&&t0>4?`, mit ${esc(lb(ct))} bis etwa ${deg([ct,...ps])} °C`:''}. Geschätzt.${w?`<br>${o.worn.length===1?'Einmal':o.worn.length+'-mal'} getragen, zuletzt ${dayN(w.at)}${rated(o)?': '+RATE[rated(o).rate]:''}.`:''}</p>${fs('Würdest du es tragen?',`<div class="three">${Object.keys(VOTE).map(v=>`<button type="button" class="chip" data-a="ovote" data-r="${v}" aria-pressed="${o.vote===v}">${VOTE[v]}</button>`).join('')}</div>`)}<div><label class="lab" for="i-fb">Deine Notiz</label><textarea class="in" id="i-fb" rows="2" placeholder="z. B. Schuhe zu schwer, Strick gern öfter">${esc(o.fb)}</textarea></div><div class="row">${o.pieces.map(piece).filter(Boolean).map(p=>card(p,' ')).join('')}</div><div class="chips"><button class="btn" data-a="fav">${o.fav?'Kein Favorit mehr':'Als Favorit merken'}</button><button class="btn" data-a="edit">Ändern</button><button class="btn" data-a="del">${x.sure?'Wirklich löschen':'Löschen'}</button></div>`;
    f='<button class="btn full" data-a="worn">Getragen</button>';
   }
  }else{
@@ -433,7 +464,7 @@ function show(keep){
   f=`<button class="btn" data-a="idea">${x.lock?'Andere Idee':'Ergänzen'}</button><button class="btn full" data-a="save" ${d.pieces.length<2?'disabled style="opacity:.5"':''}>Speichern</button>`;
  }
  $('body').innerHTML=(x.err?`<p role="alert"><b>${esc(x.err)}</b></p>`:'')+h;$('foot').innerHTML=f;
- if(!$('dlg').open)$('dlg').showModal();if(x.t==='edit')edMount();if(x.t==='piece'&&(x.col||x.seen)){x.seen=1;photo()}
+ if(!$('dlg').open){$('dlg').showModal();$('dt').focus({preventScroll:true})}if(x.t==='edit')edMount();if(x.t==='piece'&&(x.col||x.seen)){x.seen=1;photo()}
  $('body').scrollTop=x.err&&!keep?0:st;document.querySelectorAll('#body .row,#body .sw').forEach((r,i)=>r.scrollLeft=rows[i]||0);
 }
 /* light correction: preview on a small canvas, baked into the photo on save; the original stays in src */
@@ -487,7 +518,7 @@ const drop=l=>l.filter(Boolean).forEach(i=>as?.delete(i).catch(()=>{}));
 const go=x=>{if(S.dlg?.wimg&&!S.dlg.done)drop([S.dlg.wimg]);S.dlg=x;show()};
 const nextCheck=()=>{const p=checkQ()[0];if(!p)return go(null);editPiece(p);S.dlg.check=1;show()},nextVote=()=>{const o=voteQ()[0];go(o?{t:'vote',id:o.id}:null)};
 const nextCol=()=>{const p=colQ()[0];if(!p)return go(null);editPiece(p);S.dlg.cq=1;S.dlg.col=1;S.dlg.more=false;show()};
-const blank=()=>({name:'',cat:'top',cut:'',fit:'',color:'#8d8f92',cname:'Grau',sea:[],mat:'',form:'Lässig',size:'',note:''});
+const blank=()=>({name:'',cat:'top',cut:'',color:'#8d8f92',cname:'Grau',sea:[],mat:'',form:'Lässig',size:'',note:''});
 const editPiece=p=>{const{id,...d}=structuredClone(p);go({t:'piece',id,d:{...blank(),...d},more:!!(p.todo||p.pho),adj0:JSON.stringify(d.adj||{w:0,b:0})})};
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const why=e=>e?.code==='quota_exceeded'?'Der Speicher ist voll. Lösche alte Teile und versuch es noch mal.':'Das wurde nicht gespeichert. Prüf die Verbindung und versuch es noch mal.';
@@ -495,11 +526,12 @@ async function store(fn){if(!db){if(S.dlg){S.dlg.err='Keine Verbindung zum Speic
  try{await fn();return true}catch(e){if(S.dlg){S.dlg.err=why(e);show()}else say(why(e));return false}}
 
 /* photo: shrink, find main colour against the edge of the picture */
-async function prep(file){
+async function prep(file,clean){
  const url=URL.createObjectURL(file),im=new Image();
  try{im.src=url;await im.decode()}finally{URL.revokeObjectURL(url)}
- const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
- c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ const k=Math.min(1,1000/Math.max(im.naturalWidth,im.naturalHeight));let c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+ c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);
+ if(clean){const q=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let z=0;for(let i=3;i<q.length;i+=400)if(q[i]<128)z++;if(z>q.length/400*.05)c=trim(c);else if(window.KS?.cut)try{const o=await KS.cut(c);if(o)c=trim(o)}catch(e){}}
  const n=120,s=document.createElement('canvas');s.width=s.height=n;const g=s.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,n,n);
  const a=g.getImageData(0,0,n,n).data;let clear=0;const edge=[];
  for(let i=0;i<n*n;i++){const x=i%n,y=i/n|0;if(a[i*4+3]<128)clear++;else if(x<5||y<5||x>=n-5||y>=n-5)edge.push([a[i*4],a[i*4+1],a[i*4+2]])}
@@ -509,14 +541,25 @@ async function prep(file){
   const l=lab(r),q=l.map(v=>Math.round(v/12)).join(),far=!bg||Math.hypot(l[0]-bg[0],l[1]-bg[1],l[2]-bg[2])>14;for(const o of far?[bins,all]:[all]){const b=o[q]??=[0,0,0,0];b[0]++;r.forEach((v,j)=>b[j+1]+=v)}}
  const best=o=>Object.values(o).sort((p,q)=>q[0]-p[0]),sum=Object.values(bins).reduce((t,b)=>t+b[0],0);
  const b=best(sum>n*n*.03?bins:all)[0]||[1,140,143,146],color='#'+b.slice(1).map(v=>Math.round(v/b[0]).toString(16).padStart(2,'0')).join('');
- const blob=await new Promise(r=>c.toBlob(r,cut?'image/png':'image/jpeg',.84));
- return{blob,color,cname:nameOf(color),cut,h:c.height/c.width};
+ const blob=await new Promise(r=>c.toBlob(r,cut?'image/webp':'image/jpeg',cut?.88:.84));
+ return{blob,color,cname:nameOf(color),cut,h:c.height/c.width,c};
 }
+/* the version worn open: parted at the front, only the neck for a round collar. Made from the photo itself, so it always matches it */
+function openUp(c,d,m){const W=c.width,H=c.height,hood=d.col==='Kapuze',full=d.zu==='Ganz',half=d.zu==='Halb';if(!m||!(full||half||d.cat==='mid'&&d.col==='Rundhals'))return null;const o=copy(c),g=o.getContext('2d'),X=Math.round(m.x*W),a=g.getImageData(X,0,1,H).data;let t=0;while(t<H&&a[t*4+3]<128)t++;if(hood)t=Math.max(t,(m.n||.2)*W);const s=m.w*W;
+ if(full){const y0=Math.round(t+(hood?.02:.2)*s),L=.4*s;for(let y=y0;y<H;y++){const A=.1*s*((y-y0)/(H-y0))**.7;if(A<.5)continue;g.clearRect(X-L,y,2*L,1);g.drawImage(c,X-L,y,L,1,X-L,y,L-A,1);g.drawImage(c,X,y,L,1,X+A,y,L-A,1)}}
+ g.globalCompositeOperation='destination-out';g.beginPath();if(full||half){if(hood)return o;g.moveTo(X-.1*s,-5);g.lineTo(X-.1*s,t+.05*s);g.lineTo(X,t+(half?.42:.24)*s);g.lineTo(X+.1*s,t+.05*s);g.lineTo(X+.1*s,-5)}else{g.ellipse(X,t,.13*s,.13*s,0,0,7);g.rect(X-.13*s,-5,.26*s,t+5)}g.fill();return o}
+const toB=c=>new Promise(r=>c.toBlob(r,'image/webp',.88));
+async function refit(c,d){const m=measure(c,d),n={m};if(!m)return{m,open:'',mo:null};const o=openUp(c,d,m);if(o){n.open=(await as.upload(await toB(o))).id;n.mo=null}else n.open='';n.openSrc='';n.obg=false;return n}
+async function newPhoto(x,f){const p=piece(x.id),d=x.t==='edit'?{...blank(),...structuredClone(p)}:x.d;x.busy=1;x.err='';show(1);
+ try{const r=await prep(f,1),up=await as.upload(r.blob),old=[d.img,d.src],n={img:up.id,src:'',bg:!r.cut,pho:'',phod:false,m:null,adj:{w:0,b:0},base:p?d.color:r.color,...(p?{}:{man:false,color:r.color,cname:r.cname})};
+  if(r.cut){if(d.open)old.push(d.open,d.openSrc);Object.assign(n,await refit(r.c,d))}
+  if(x.id){await db.doc('pieces/'+x.id).update(n);const q=P.findIndex(v=>v.id===x.id);if(q>=0)P[q]={...P[q],...n};drop(old)}
+  E=null;x.busy=0;if(S.dlg!==x)return;if(x.t==='edit'){if(r.cut)return editPiece(piece(x.id));return openEdit(x.id)}Object.assign(x.d,n);x.adj0=undefined;if(x.id&&!r.cut)return openEdit(x.id)}catch(e){x.busy=0;x.err=why(e)}if(S.dlg===x)show(1)}
 async function addPhotos(files){
  if(!db||!as){go(null);return say('Fotos lassen sich gerade nicht speichern. Schließe die App ganz und öffne sie noch mal.')}
  go(null);S.tab='pieces';draw();scrollTo(0,0);let ok=0,lastP;
  for(const f of files){say(`Foto ${ok+1} von ${files.length} wird gespeichert …`);
-  try{const r=await prep(f),up=await as.upload(r.blob),id=nid('p'),d={...blank(),img:up.id,color:r.color,base:r.color,cname:r.cname,bg:!r.cut,todo:true,at:Date.now()};await db.doc('pieces/'+id).set(d);lastP={id,...d};ok++}catch(e){}}
+  try{const r=await prep(f,1),up=await as.upload(r.blob),id=nid('p'),d={...blank(),img:up.id,color:r.color,base:r.color,cname:r.cname,bg:!r.cut,todo:true,at:Date.now()};await db.doc('pieces/'+id).set(d);lastP={id,...d};ok++}catch(e){}}
  say(ok<files.length?`${files.length-ok} Foto(s) konnten nicht gespeichert werden. Versuch es damit noch mal.`:'');
  if(ok===1&&files.length===1)editPiece(lastP);
 }
@@ -524,8 +567,9 @@ async function addPhotos(files){
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const D=b.dataset,x=S.dlg;
  if(D.tab){S.tab=D.tab;draw();scrollTo(0,0)}
- else if(D.f){if(D.f==='wea')S.wea=D.v;else if(D.f==='occ')S.occ=S.occ===D.v?'':D.v;else S[D.f]=!S[D.f];draw()}
+ else if(D.f){if(D.f==='wea'){S.wea=D.v;S.wset=1}else if(D.f==='occ')S.occ=S.occ===D.v?'':D.v;else S[D.f]=!S[D.f];draw()}
  else if(D.h){const o=O.find(o=>o.id===D.id),up=async d=>{b.disabled=true;if(!await store(()=>db.doc('outfits/'+D.id).update(d)))b.disabled=false};
+  if(D.h==='ort')return go({t:'ort'});
   if(D.h==='again'){S.not=[];draw()}
   else if(D.h==='next'){S.not.push(D.id);draw()}
   else if(D.h==='wear')await up({worn:[...(o.worn||[]),{at:Date.now(),rate:'',img:''}]});
@@ -559,7 +603,7 @@ document.addEventListener('click',async e=>{
  else if(D.small){const[k,t]=SMALL[+D.small];b.disabled=true;if(!await store(()=>db.doc('todos/'+nid('t')).set({text:t,sub:'',kind:'kauf',idea:k,done:false,at:Date.now()})))b.disabled=false}
  else if(D.look)go({t:'look',id:D.look});
  else if(D.pal)go({t:'pal',i:+D.pal});
- else if(D.k){const d=x.d;if('m'in D)d[D.k]=(d[D.k]||[]).includes(D.v)?d[D.k].filter(v=>v!==D.v):[...(d[D.k]||[]),D.v];else{d[D.k]=d[D.k]===D.v&&D.k!=='cat'?'':D.v;if(D.k==='cat')d.cut=''}show(1)}
+ else if(D.k){const d=x.d;if('m'in D)d[D.k]=(d[D.k]||[]).includes(D.v)?d[D.k].filter(v=>v!==D.v):[...(d[D.k]||[]),D.v];else{d[D.k]=d[D.k]===D.v&&D.k!=='cat'?'':D.v;if(D.k==='cat')d.cut='';if(['cat','col','zu'].includes(D.k))x.re=1}show(1)}
  else if(D.a){
   const o=O.find(o=>o.id===x.id);
   if(x.t==='insp'){const v=V.find(v=>v.id===x.id);if(!v)return;
@@ -573,10 +617,12 @@ document.addEventListener('click',async e=>{
   if(D.a==='pmore'){x.extra=suggest([],'',PAL[x.i]);x.none=!x.extra;return show(1)}
   if(D.a==='psave'){return go({t:'build',d:{name:'',pieces:x.extra,occ:[],sea:[],why:''}})}
   if(D.a==='ilist'){b.disabled=true;const p=I.find(i=>i.id===x.id);if(await store(()=>db.doc('todos/'+nid('t')).set({text:p.name,sub:p.short,kind:'kauf',idea:p.id,done:false,at:Date.now()}))&&S.dlg===x)show(1);return}
+  if(D.a==='ort'||D.a==='gps'||D.a==='noort'){const put=async l=>{W=null;S.wset=0;M={...M,loc:l,w:null};await db.doc('meta/app').set(M).catch(()=>{});go(null);draw();weather()};if(D.a==='noort')return put(null);const q=$('i-ort').value.trim();if(D.a==='ort'&&!q)return $('i-ort').focus();x.busy=1;x.err='';
+   try{if(D.a==='gps'){const p=await new Promise((a,b)=>navigator.geolocation.getCurrentPosition(a,b,{timeout:15000,maximumAge:6e5}));return put({la:+p.coords.latitude.toFixed(1),lo:+p.coords.longitude.toFixed(1),n:'Mein Standort'})}const j=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name='+encodeURIComponent(q))).json(),e=j.results?.[0];if(!e){x.busy=0;x.err='Diesen Ort finde ich nicht.';return show(1)}return put({la:+e.latitude.toFixed(1),lo:+e.longitude.toFixed(1),n:e.name})}catch(e){x.busy=0;x.err=D.a==='gps'?'Der Standort ist nicht freigegeben. Gib den Ort einfach oben ein.':'Keine Verbindung. Versuch es später noch mal.';return show(1)}}
   if(D.a==='with'){const k=[x.id],ids=suggest(k,S.occ);return go({t:'build',lock:k,none:!ids,d:{name:'',pieces:ids||k,tuck:autoTuck((ids||k).map(piece)),occ:S.occ?[S.occ]:[],sea:[],why:''}})}
   if(D.a==='ovote'){const o=O.find(o=>o.id===x.id);await store(()=>db.doc('outfits/'+x.id).update({vote:o.vote===D.r?'':D.r}));return}
-  if(D.a==='idea'){x.lock??=[...x.d.pieces];const ids=suggest(x.lock,x.d.occ?.[0]);x.none=!ids;if(ids){x.d.pieces=ids;x.d.tuck=autoTuck(ids.map(piece))}show();return}
-  if(D.a==='edit-photo'){const c=x.d,id=x.id;await store(()=>db.doc('pieces/'+id).update(Object.fromEntries(['name','cat','cut','fit','col','mat','form','size','note'].map(k=>[k,c[k]??'']))));return openEdit(id)}
+  if(D.a==='idea'){x.lock??=x.d.pieces.filter(i=>piece(i)?.cat!=='acc'||isCap(piece(i)));const ids=suggest(x.lock,x.d.occ?.[0]);x.none=!ids;if(ids){x.d.pieces=ids;x.d.tuck=autoTuck(ids.map(piece))}show();return}
+  if(D.a==='edit-photo'){const c=x.d,id=x.id;await store(()=>db.doc('pieces/'+id).update(Object.fromEntries(['name','cat','cut','kurz','zu','col','mat','form','size','note'].map(k=>[k,c[k]??'']))));return openEdit(id)}
   if(D.a==='flip'){const p=piece(x.d.rev);return p&&editPiece(p)}
   if(x.t==='edit'){if(D.a==='tool'){x.tool=D.r;return show(1)}if(D.a==='side'){E=null;x.k=D.r;return show(1)}if(!E||x.busy)return;
    if(D.a==='zoom'){x.z=x.z>1?1:2.5;return show(1)}if(D.a==='undo'){const u=E.undo.pop();if(u){if(u.width!==E.c.width){E.c.width=u.width;E.c.height=u.height}E.c.getContext('2d').putImageData(u,0,0)}return}
@@ -586,6 +632,7 @@ document.addEventListener('click',async e=>{
   if(D.a==='skip'&&x.cq){S.skip.push('c'+x.id);return nextCol()}
   if(D.a==='skip'){S.skip.push(x.id);return nextCheck()}
   if(D.a==='vote'){document.querySelectorAll('#foot button').forEach(q=>q.disabled=true);const id=x.id;if(await store(()=>db.doc('outfits/'+id).update({vote:D.r}))){const q=O.find(o=>o.id===id);if(q&&!q.vote)q.vote=D.r;if(S.dlg===x)nextVote()}return}
+  if(D.a==='kurz'){x.d.kurz=!x.d.kurz;return show(1)}
   if(D.a==='col'||D.a==='more'){x[D.a]=!x[D.a];show(1)}
   else if(D.a==='away'){x.d.away=!x.d.away;show(1)}
   else if(D.a==='edit'){const{id,...d}=structuredClone(o);go({t:'build',id,d:{name:'',occ:[],sea:[],why:'',...d}})}
@@ -597,23 +644,23 @@ document.addEventListener('click',async e=>{
   else if(D.a==='save'){b.disabled=true;const p=x.t==='piece',d=JSON.parse(JSON.stringify(x.d));let old=[];
    if(p){if(x.col)d.cok=true;if(!x.cq){d.todo=false;d.ask=''}d.name=d.name.trim()||ONE[d.cat];
     if(d.img&&d.adj&&JSON.stringify(d.adj)!==(x.adj0||'{"w":0,"b":0}')){old=[d.src&&d.img,d.openSrc&&d.open];try{if(!as)throw 0;await bake(d)}catch(e){x.err=why(e);return show()}}}
-   else d.name=d.name.trim()||'Outfit '+(O.length+1);
-   d.at??=Date.now();const id=x.id||nid(p?'p':'o');if(await store(()=>db.doc((p?'pieces/':'outfits/')+id).set(d))){if(x.insp)db.doc('inspo/'+x.insp).update({link:id}).catch(()=>{});if(p&&d.rev&&piece(d.rev))db.doc('pieces/'+d.rev).update({fit:d.fit,cut:d.cut,size:d.size}).catch(()=>{});drop(old);if(x.cq){const q=P.findIndex(p=>p.id===x.id);if(q>=0)P[q]={...d,id:x.id};nextCol()}else if(x.check){const q=P.findIndex(p=>p.id===x.id);if(q>=0)P[q]={...d,id:x.id};if(!d.fit&&d.cat!=='shoes')S.skip.push(x.id);nextCheck()}else go(null)}}
+   if(p&&d.img&&!d.bg&&as&&(x.re||!d.m)&&d.cat!=='shoes'&&d.cat!=='acc')try{const b=await bitmap(d.img,900),z=await refit(b.c,d);if(x.re||!d.open){old.push(d.open);Object.assign(d,z)}else d.m=z.m}catch(e){}
+   if(!p)d.name=d.name.trim()||'Outfit '+(O.length+1);
+   d.at??=Date.now();const id=x.id||nid(p?'p':'o');if(await store(()=>db.doc((p?'pieces/':'outfits/')+id).set(d))){if(x.insp)db.doc('inspo/'+x.insp).update({link:id}).catch(()=>{});if(p&&d.rev&&piece(d.rev))db.doc('pieces/'+d.rev).update({cut:d.cut,kurz:!!d.kurz,size:d.size}).catch(()=>{});drop(old);if(x.cq){const q=P.findIndex(p=>p.id===x.id);if(q>=0)P[q]={...d,id:x.id};nextCol()}else if(x.check){const q=P.findIndex(p=>p.id===x.id);if(q>=0)P[q]={...d,id:x.id};if(!d.cut&&d.cat!=='shoes')S.skip.push(x.id);nextCheck()}else go(null)}}
  }
 });
 $('body').addEventListener('input',e=>{if(e.target.id==='i-es'){const x=S.dlg;x[x.tool==='wand'?'tol':'size']=+e.target.value;return}const t=e.target,k=t.dataset.i,d=S.dlg?.d;if(!d)return;
  if(t.dataset.adj){d.base??=d.color;d.adj={w:0,b:0,...d.adj,[t.dataset.adj]:+t.value};photo();if(!d.man)recolor(d,toHex(fixc(rgb(hex(d.base)),d.adj)))}
  else if(k){d[k]=t.value;if(k==='name')title()}});
 $('body').addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='i-fb'){const id=S.dlg.id,v=t.value.trim().slice(0,600);await store(()=>db.doc('outfits/'+id).update({fb:v}));return}
  if(t.id==='photos'){const f=[...t.files];if(f.length)addPhotos(f);return}
- if(t.id==='swapo'&&t.files[0]){const x=S.dlg,p=piece(x.id);if(!as||!p){x.err='Fotos lassen sich gerade nicht speichern.';return show()}try{const r=await prep(t.files[0]),up=await as.upload(r.blob),old=[p.open,p.openSrc],n={open:up.id,openSrc:'',obg:!r.cut,mo:{...(p.m||{w:.6}),x:.5,h:r.h}};await db.doc('pieces/'+x.id).update(n);Object.assign(x.d,n);const q=P.findIndex(v=>v.id===x.id);if(q>=0)P[q]={...P[q],...n};drop(old);x.err='';if(!r.cut&&S.dlg===x)return openEdit(x.id,'open')}catch(e){x.err=why(e)}if(S.dlg===x)show(1);return}
+ if(t.id==='swapo'&&t.files[0]){const x=S.dlg,p=piece(x.id);if(!as||!p){x.err='Fotos lassen sich gerade nicht speichern.';return show()}try{const r=await prep(t.files[0],1),up=await as.upload(r.blob),old=[p.open,p.openSrc],n={open:up.id,openSrc:'',obg:!r.cut,mo:{...(p.m||{w:.6}),x:.5,h:r.h}};await db.doc('pieces/'+x.id).update(n);Object.assign(x.d,n);const q=P.findIndex(v=>v.id===x.id);if(q>=0)P[q]={...P[q],...n};drop(old);x.err='';if(!r.cut&&S.dlg===x)return openEdit(x.id,'open')}catch(e){x.err=why(e)}if(S.dlg===x)show(1);return}
  if(t.id==='i-es')return;
  if(t.id!=='swap'||!t.files[0])return;const x=S.dlg,f=t.files[0];
  if(!as){x.err='Fotos lassen sich gerade nicht speichern.';return show()}
  if(x.worn){x.busy=1;show(1);try{const r=await prep(f),up=await as.upload(r.blob);if(S.dlg!==x||!x.worn)return drop([up.id]);if(x.wimg)drop([x.wimg]);x.wimg=up.id;x.err=''}catch(err){x.err=why(err)}x.busy=0;return show(1)}
- try{const r=await prep(f),up=await as.upload(r.blob),old=[x.d.img,x.d.src],n={img:up.id,src:'',bg:!r.cut,pho:'',phod:false,m:null,...(x.d.open?{mo:x.d.mo||x.d.m||null}:{}),adj:{w:0,b:0},base:r.color,man:false,color:r.color,cname:r.cname};Object.assign(x.d,n);x.adj0=undefined;
-  if(x.id){await db.doc('pieces/'+x.id).update(n);const q=P.findIndex(v=>v.id===x.id);if(q>=0)P[q]={...P[q],...n};drop(old);if(!r.cut&&S.dlg===x){x.err='';return openEdit(x.id)}}x.err=''}catch(err){x.err=why(err)}
- if(S.dlg===x)show(1)});
+ return newPhoto(x,f)});
 $('ideas').addEventListener('change',async e=>{if(e.target.id!=='inspf')return;const f=[...e.target.files];if(!f.length)return;if(!db||!as)return say('Bilder lassen sich gerade nicht speichern. Schließe die App ganz und öffne sie noch mal.');
  S.vbusy=1;draw();let last,bad=0;for(const x of f)try{const p=await prep(x),up=await as.upload(p.blob),id=nid('v');await db.doc('inspo/'+id).set({img:up.id,tags:[],link:'',at:Date.now()});last=id}catch(e){bad=e}
  S.vbusy=0;draw();if(bad)say(why(bad));if(f.length===1&&last&&V.some(v=>v.id===last))go({t:'insp',id:last})});
@@ -628,13 +675,14 @@ async function start(prev){
  const slow=setTimeout(none,10000);
  try{db=await window.claude?.use('db')??null}catch(e){}
  if(!db){clearTimeout(slow);return none()}
- window.claude.use('assets').then(a=>as=a).catch(()=>{});window.claude.use('downloads').then(a=>{dl=a;draw()}).catch(()=>{});db.collection('meta').onSnapshot(s=>{M=s.docs.map(d=>d.data())[0]||{};draw()},()=>{});
+ window.claude.use('assets').then(a=>as=a).catch(()=>{});window.claude.use('downloads').then(a=>{dl=a;draw()}).catch(()=>{});db.collection('meta').onSnapshot(s=>{M=s.docs.map(d=>d.data())[0]||{};draw();if(!got.w){got.w=1;weather()}},()=>{});
  const sub=(c,set)=>db.collection(c).onSnapshot(s=>{set(s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0)));if(!s.metadata.fromCache)got[c]=1;if(got.pieces&&got.outfits&&!got.done){got.done=1;clearTimeout(slow);say('')}draw();if(S.dlg?.t==='outfit')show(1)},()=>{clearTimeout(slow);none()});
  sub('pieces',l=>P=l);sub('outfits',l=>O=l);
  db.collection('todos').onSnapshot(s=>{T=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));draw();if(S.dlg?.t==='idea')show(1)},()=>{});
  db.collection('inspo').onSnapshot(s=>{V=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));draw();if(['insp','outfit','look','idea'].includes(S.dlg?.t))show(1)},()=>{});
  db.collection('ideas').onSnapshot(s=>{I=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));draw()},()=>{});
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)weather()});
 const hot=window.claude?.hot;hot?.snapshot(()=>JSON.parse(JSON.stringify(S)));
 hot?.ready?hot.ready(start):start(hot?.data);
 }

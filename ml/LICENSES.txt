@@ -1,0 +1,2 @@
+onnxruntime-web 1.31.1: MIT License, Copyright (c) Microsoft Corporation, https://github.com/microsoft/onnxruntime
+U-2-Net (u2netp): Apache License 2.0, Xuebin Qin et al., https://github.com/xuebinqin/U-2-Net
