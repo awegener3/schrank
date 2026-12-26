@@ -331,6 +331,10 @@ async function plusIn(){if(!window.KS||M.pack!==2||!db||!got.pieces||!got.outfit
   for(const[k,v]of Object.entries(SHOP))if(I.some(i=>i.id===k))await db.doc('ideas/'+k).update(v);
   for(const k of['i-ziel3','i-ziel6','i-hell','i-braun'])if(I.some(i=>i.id===k)&&!listed(k))await db.doc('ideas/'+k).delete();
   M={...M,pack:3};await db.doc('meta/app').set(M)}catch(e){}}
+/* final tidy-up: outfits a better one replaces. Anything he marked, wore, photographed, noted or changed stays */
+const WEAK={"02": "zipknit tee taupe boots capcord ucasio", "04": "mantel melange tee plissee boots caplate", "11": "parka rot tee plissee nike", "15": "braunleinen tee taupe loafer", "20": "mantel strick tee plissee boots gurts uoliver", "22": "mantel knit weit jeans redboots gurtb", "27": "ziphood weit black blazer ucasio", "28": "tnf weit navy airmax ucasio", "29": "cktape dickblack plissee airmax", "30": "zipknit merino plissee boots gurts uoliver"};
+async function weedOut(){if(!window.KS||M.pack!==3||!db||!got.outfits)return;try{for(const[k,l]of Object.entries(WEAK)){const o=O.find(o=>o.id==='o-'+k);if(o&&o.pieces.join()===l.split(' ').map(i=>'p-'+i).join()&&!o.fav&&!o.fb&&!o.me&&!o.worn?.length)await db.doc('outfits/'+o.id).delete()}
+ M={...M,pack:4};await db.doc('meta/app').set(M)}catch(e){}}
 const fresh=o=>o.neu&&!o.vote&&!last(o);
 const onNow=()=>O.find(o=>live(o)&&last(o)&&ago(last(o).at)===0),waits=()=>O.filter(o=>live(o)&&last(o)&&!last(o).rate&&ago(last(o).at)>0&&ago(last(o).at)<15).sort((a,b)=>last(b).at-last(a).at)[0];
 function hoy(){const q=waits(),on=onNow(),rk=on?[]:ranked(),o=on||rk.find(o=>!S.not.includes(o.id)),rt=(id)=>`<div class="three">${Object.keys(RATE).map(r=>`<button class="chip" data-h="rate" data-id="${esc(id)}" data-r="${r}">${RATE[r]}</button>`).join('')}</div>`;
@@ -387,7 +391,7 @@ async function restore(all){const d=RF;RF=null;S.bbusy=1;let n=0;const c=BC(),ma
    await db.doc(k+'/'+id).set(JSON.parse(JSON.stringify(doc).replace(/"([0-9a-f]{32})"/g,(q,b)=>map[b]?`"${map[b]}"`:q)));n++;say2(`${n} Einträge geladen.`)}
    if(all&&l.length)for(const q of c[k])if(!l.some(p=>p.id===q.id))await db.doc(k+'/'+q.id).delete()}
   if(all&&window.KS){const keep=new Set(Object.keys(c).flatMap(k=>blobs(d.docs[k]||[])).map(b=>map[b]||b));for(const id of have)if(!keep.has(id))await as.delete(id).catch(()=>{})}
-  S.bk=n?`Fertig, ${n} ${n===1?'Eintrag':'Einträge'} geladen.`:'Es fehlt nichts, alles ist noch da.'}catch(e){S.bk=n?`Nach ${n} Einträgen abgebrochen. Du kannst es einfach noch mal starten.`:'Laden hat nicht geklappt. Versuch es noch mal.'}S.bbusy=0;draw();setTimeout(async()=>{await packIn();plusIn()},600)}
+  S.bk=n?`Fertig, ${n} ${n===1?'Eintrag':'Einträge'} geladen.`:'Es fehlt nichts, alles ist noch da.'}catch(e){S.bk=n?`Nach ${n} Einträgen abgebrochen. Du kannst es einfach noch mal starten.`:'Laden hat nicht geklappt. Versuch es noch mal.'}S.bbusy=0;draw();if(all&&window.KS&&d.at>1798329000000&&!M.pack){M={...M,pack:4};db.doc('meta/app').set(M).catch(()=>{})}setTimeout(async()=>{await packIn();await plusIn();weedOut()},600)}
 
 /* to-do list: photo wishes live on the piece, everything else in its own collection */
 const phoL=d=>P.filter(p=>p.pho&&!p.away&&!!p.phod===d),openT=()=>[...phoL(false),...T.filter(t=>!t.done)];
@@ -720,7 +724,7 @@ async function start(prev){
  const slow=setTimeout(none,10000);
  try{db=await window.claude?.use('db')??null}catch(e){}
  if(!db){clearTimeout(slow);return none()}
- window.claude.use('assets').then(a=>as=a).catch(()=>{});window.claude.use('downloads').then(a=>{dl=a;later()}).catch(()=>{});db.collection('meta').onSnapshot(s=>{M=s.docs.map(d=>d.data())[0]||{};later();if(!got.w){got.w=1;weather();setTimeout(async()=>{await packIn();plusIn()},1500)}},()=>{});
+ window.claude.use('assets').then(a=>as=a).catch(()=>{});window.claude.use('downloads').then(a=>{dl=a;later()}).catch(()=>{});db.collection('meta').onSnapshot(s=>{M=s.docs.map(d=>d.data())[0]||{};later();if(!got.w){got.w=1;weather();setTimeout(async()=>{await packIn();await plusIn();weedOut()},1500)}},()=>{});
  const sub=(c,set)=>db.collection(c).onSnapshot(s=>{set(s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0)));if(!s.metadata.fromCache)got[c]=1;if(got.pieces&&got.outfits&&!got.done){got.done=1;clearTimeout(slow);say('')}later('outfit')},()=>{clearTimeout(slow);none()});
  sub('pieces',l=>P=l);sub('outfits',l=>O=l.map(o=>o.worn?.length>1?{...o,worn:perDay(o.worn)}:o));
  db.collection('todos').onSnapshot(s=>{T=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>!['t-spiegel','t-schneider'].includes(t.id)).sort((a,b)=>(a.at||0)-(b.at||0));later('idea')},()=>{});
