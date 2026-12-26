@@ -1,5 +1,5 @@
 /* offline copy of the app, plus the pictures from this device's own storage */
-const C='ks-63d226ea',ML='ks-ml1',F=['./','index.html','manifest.webmanifest','icon.png'];
+const C='ks-1679f7f5',ML='ks-ml1',F=['./','index.html','manifest.webmanifest','icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('ks-')&&n!==C&&n!==ML).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 let D;const db=()=>D??=new Promise((ok,no)=>{const q=indexedDB.open('kleiderschrank',1);q.onupgradeneeded=()=>['docs','img'].forEach(n=>q.result.createObjectStore(n));q.onsuccess=()=>{q.result.onclose=()=>D=null;ok(q.result)};q.onerror=()=>{D=null;no(q.error)}});
