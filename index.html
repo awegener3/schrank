@@ -707,7 +707,7 @@ async function start(prev){
  window.claude.use('assets').then(a=>as=a).catch(()=>{});window.claude.use('downloads').then(a=>{dl=a;later()}).catch(()=>{});db.collection('meta').onSnapshot(s=>{M=s.docs.map(d=>d.data())[0]||{};later();if(!got.w){got.w=1;weather();setTimeout(packIn,1500)}},()=>{});
  const sub=(c,set)=>db.collection(c).onSnapshot(s=>{set(s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0)));if(!s.metadata.fromCache)got[c]=1;if(got.pieces&&got.outfits&&!got.done){got.done=1;clearTimeout(slow);say('')}later('outfit')},()=>{clearTimeout(slow);none()});
  sub('pieces',l=>P=l);sub('outfits',l=>O=l);
- db.collection('todos').onSnapshot(s=>{T=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>t.id!=='t-spiegel').sort((a,b)=>(a.at||0)-(b.at||0));later('idea')},()=>{});
+ db.collection('todos').onSnapshot(s=>{T=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>!['t-spiegel','t-schneider'].includes(t.id)).sort((a,b)=>(a.at||0)-(b.at||0));later('idea')},()=>{});
  db.collection('inspo').onSnapshot(s=>{V=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));later('insp','outfit','look','idea')},()=>{});
  db.collection('ideas').onSnapshot(s=>{I=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));later()},()=>{});
 }
