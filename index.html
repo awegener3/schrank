@@ -40,7 +40,7 @@ nav :focus-visible{outline-offset:-4px}
 .lay>.me{inset:0;width:100%;height:100%;object-fit:cover}
 .out h3{font-size:15px;line-height:1.25;margin:10px 0 2px}
 .hoy{margin:0 -16px;max-width:640px}.hoy .o{border:0;padding:0;display:block;width:100%;background:var(--tile)}.hoy .lay{width:auto;height:clamp(300px,calc(100dvh - 446px),560px);margin:auto;background:none}
-.hoy .tx{padding:14px 16px 0;display:grid;gap:4px}.hoy .tx h2{margin:0;font-size:24px}.hl{display:flex;justify-content:space-between;gap:12px;align-items:center}.hl button{border:0;background:none;padding:0;min-height:44px;margin:-12px 0;color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.hoy .act{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-top:10px}.hoy .three{margin-top:8px}.ln{border:0;background:none;padding:0;min-height:44px;font-weight:500;color:var(--mute);justify-self:start;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.hl2{display:flex;justify-content:space-between;align-items:center;gap:12px}.hl2 button{border:0;background:none;padding:0;min-height:44px;margin:-12px 0;font-size:15px;font-weight:500;color:var(--mute);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.hoy .tx{padding:14px 16px 0;display:grid;gap:4px}.hoy .tx h2{margin:0;font-size:24px}.hl{display:flex;justify-content:space-between;gap:12px;align-items:center}.hl button{border:0;background:none;padding:0;min-height:44px;margin:-12px 0;color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.hoy .act{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-top:10px}.hoy .three{margin-top:8px}.ln{border:0;background:none;padding:0;min-height:44px;font-weight:500;color:var(--mute);justify-self:start;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(min-width:700px){.hoy{margin:0}}
 .ask{background:var(--soft);border-radius:0;padding:16px;margin-bottom:20px;display:grid;gap:12px;max-width:560px}.ask p{font-weight:600}.ask .chip,.ask .btn:not(.full){background:var(--bg)}
 .empty{padding:30px 0;max-width:40ch}.empty h2{margin:0 0 8px}
@@ -96,11 +96,11 @@ fieldset{border:0;padding:0;margin:0}legend,.lab{font-weight:600;padding:0;margi
 </style>
 <header><h1 id="title">Outfits</h1><span id="count"></span></header>
 <main><p id="msg" role="status">Schrank wird geladen …</p>
-<section id="v-outfits"><div class="wea" id="f-wea" role="group" aria-label="Jahreszeit"></div><div class="bar" id="f-occ" aria-label="Anlass"></div><div id="hoy"></div><h2 id="hall" hidden>Alle Outfits</h2><div id="outs"></div></section>
+<section id="v-outfits"><div class="wea" id="f-wea" role="group" aria-label="Jahreszeit"></div><div class="bar" id="f-occ" aria-label="Anlass"></div><div id="hoy"></div><h2 id="hall" class="hl2" hidden>Alle Outfits</h2><div id="outs"></div></section>
 <section id="v-pieces" hidden><div id="pieces"></div></section>
 <section id="v-ideas" hidden><div id="ideas"></div></section>
 <section id="v-todo" hidden><div id="next"></div><form id="add"><label class="vh" for="ntodo">Neuer Punkt</label><input class="in" id="ntodo" placeholder="Eigenen Punkt hinzufügen" autocomplete="off" enterkeyhint="done"><button class="btn full">Merken</button></form><div id="todos"></div></section></main>
-<nav><button data-tab="outfits">Outfits</button><button data-tab="pieces">Schrank</button><button data-tab="ideas">Ideen</button><button data-tab="todo">To-do</button><button id="plus" aria-label="Hinzufügen"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M11 3v16M3 11h16"/></svg></button></nav>
+<nav><button data-tab="outfits">Outfits</button><button data-tab="pieces">Schrank</button><button data-tab="ideas">Ideen</button><button data-tab="todo" hidden>To-do</button><button id="plus" aria-label="Hinzufügen"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M11 3v16M3 11h16"/></svg></button></nav>
 <dialog id="dlg" aria-labelledby="dt"><div class="top"><h2 id="dt" tabindex="-1"></h2><button class="btn" id="close" aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="m3 3 14 14M17 3 3 17"/></svg></button></div><div class="body" id="body"></div><div class="foot" id="foot"></div></dialog>
 <script>
 /* Runs the wardrobe on its own: everything is kept in this browser (IndexedDB), nothing is sent anywhere */
@@ -321,13 +321,13 @@ const chips=(k,list,val,many,cls='chips')=>`<div class="${cls}">${list.map(v=>`<
 
 function draw(){
  document.querySelectorAll('nav [data-tab]').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- const tab=S.tab,T1=tab==='outfits',ready=got.pieces&&got.outfits;for(const t of['outfits','pieces','ideas','todo'])$('v-'+t).hidden=t!==tab;$('title').textContent={outfits:'Outfits',pieces:'Schrank',ideas:'Ideen',todo:'To-do'}[tab];
+ const tab=S.tab,T1=tab==='outfits',ready=got.pieces&&got.outfits;document.querySelector('nav [data-tab=todo]').hidden=!todoOn();for(const t of['outfits','pieces','ideas','todo'])$('v-'+t).hidden=t!==tab;$('title').textContent={outfits:'Outfits',pieces:'Schrank',ideas:'Ideen',todo:'To-do'}[tab];
  const all=O.filter(live).filter(o=>(!S.occ||o.occ?.includes(S.occ))&&(!S.fav||o.fav)),no=all.filter(o=>nope(o)),L=all.filter(o=>!no.includes(o)),top=o=>(o.fav?4:0)+favs(psOf(o))-(o.vote==='vielleicht'?1:0),now=L.filter(o=>suits(o,S.wea)).sort((a,b)=>top(b)-top(a)),wt=WEA[S.wea];
  $('count').textContent=!ready?'':tab==='todo'?`${openT().length} offen`:tab==='ideas'?'Was deinen Look besser macht':T1?`${now.length} ${wt}`:`${P.filter(p=>!p.away&&p.side!=='b').length} Teile`;
  $('f-wea').innerHTML=Object.keys(WEA).map(w=>`<button data-f="wea" data-v="${w}" aria-pressed="${S.wea===w}">${w}</button>`).join('');
  $('f-occ').innerHTML=OCC.map(v=>`<button class="chip" data-f="occ" data-v="${v}" aria-pressed="${S.occ===v}">${v}</button>`).join('')+`<button class="chip star" data-f="fav" aria-label="Nur Favoriten" aria-pressed="${S.fav}"><svg width="20" height="20" viewBox="0 0 20 20" fill="${S.fav?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m10 2 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8Z"/></svg></button>`;
  const g=l=>`<div class="outs">${l.map(ocard).join('')}</div>`;
-  $('hoy').innerHTML=ready&&!S.fav?hoy():'';$('hall').hidden=!$('hoy').innerHTML||!now.length;
+  $('hoy').innerHTML=ready&&!S.fav?hoy():'';const vq=voteQ().length;$('hall').innerHTML='<span>Alle Outfits</span>'+(vq?`<button id="votes">${vq} bewerten</button>`:'');$('hall').hidden=!$('hoy').innerHTML||!now.length;
   $('outs').innerHTML=!ready&&!L.length?'':(now.length?g(now):`<div class="empty"><h2>${L.length?'Noch nichts '+wt:'Kein Outfit gefunden'}</h2><p>${O.length?'Nimm einen Filter raus oder stell über das Plus ein eigenes Outfit zusammen.':'Füge über das Plus Teile hinzu und stell dein erstes Outfit zusammen.'}</p>${window.KS&&!P.length?'<p style="margin-top:16px"><label class="btn full va" for="rst">Sicherung laden</label></p>':''}</div>`)
   +(no.length?`<p style="margin-top:28px"><button class="btn" data-f="no">${S.no?'Nicht meins ausblenden':`Nicht meins (${no.length})`}</button></p>${S.no?g(no):''}`:'');
  const sec=(t,l)=>l.length?`<h2>${t}</h2><div class="grid">${l.map(p=>card(p)).join('')}</div>`:'',done=P.filter(p=>!p.todo&&p.side!=='b');
@@ -355,12 +355,14 @@ async function restore(all){const d=RF;RF=null;S.bbusy=1;let n=0;const c=BC(),ma
 
 /* to-do list: photo wishes live on the piece, everything else in its own collection */
 const phoL=d=>P.filter(p=>p.pho&&!p.away&&!!p.phod===d),openT=()=>[...phoL(false),...T.filter(t=>!t.done)];
+/* the to-do tab only exists while something is open; it stays put while you are looking at it, so a tick can be undone */
+const todoOn=()=>S.tab==='todo'||openT().length>0||checkQ().length>0;
 const tick=(on)=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" ${on?'fill="currentColor"':''}/>${on?'<path d="m7.5 12.3 3 3 6-6.3" stroke="var(--bg)"/>':''}</svg>`;
 const trow=(id,on,t,sub,p,del)=>`<li class="td ${on?'on':''}"><button class="tk" data-tk="${esc(id)}" aria-pressed="${on}" aria-label="${on?'Wieder öffnen':'Erledigt'}: ${esc(t)}">${tick(on)}</button>${p?`<button class="tp" data-p="${esc(p.id)}"><span class="pic" style="${tint(p.color,9)}">${art(p)}</span>`:'<div class="tt">'}<span><b>${esc(t)}</b>${sub?`<span class="mute">${esc(sub)}</span>`:''}</span>${p?'</button>':'</div>'}${del?`<button class="btn sm" data-tdel="${esc(id)}">Löschen</button>`:''}</li>`;
 const ofP=p=>trow(p.id,!!p.phod,lb(p),p.pho,p,p.phod),ofT=t=>trow(t.id,!!t.done,t.text,t.sub,null,t.done);
-function drawTodo(ready){if(!ready)return;const c=colQ().length,v=voteQ().length,q=checkQ().length,n=P.filter(p=>!p.away&&!p.todo).length,st=O.filter(o=>live(o)&&stale(o)),bad=st.filter(o=>judge(psOf(o)).bad.length).length;
+function drawTodo(ready){if(!ready)return;const c=colQ().length,q=checkQ().length,n=P.filter(p=>!p.away&&!p.todo).length,st=O.filter(o=>live(o)&&stale(o)),bad=st.filter(o=>judge(psOf(o)).bad.length).length;
  const big=(id,t,x)=>`<button class="big" id="${id}"><b>${t}</b>${x}</button>`;
- $('next').innerHTML=(c?big('cols','Farben durchgehen',`${n-c} von ${n} fertig. Der Name ändert sich mit, du kannst jederzeit aufhören.`):'')+(st.length?big('stales',`${st.length} ${st.length===1?'Outfit':'Outfits'} mit neuen Farben`,bad?`${bad} ${bad===1?'passt':'passen'} jetzt nicht mehr richtig.`:'Alle passen weiterhin.'):'')+(v?big('votes',`${v} ${v===1?'Outfit':'Outfits'} bewerten`,'Würdest du es tragen? Ein Tipp pro Outfit.'):'')+(q?big('checks',`${q} ${q===1?'Teil':'Teile'} kurz prüfen`,'Wie es sitzt, Kragen und offene Fragen.'):'');
+ $('next').innerHTML=(c?big('cols','Farben durchgehen',`${n-c} von ${n} fertig. Der Name ändert sich mit, du kannst jederzeit aufhören.`):'')+(st.length?big('stales',`${st.length} ${st.length===1?'Outfit':'Outfits'} mit neuen Farben`,bad?`${bad} ${bad===1?'passt':'passen'} jetzt nicht mehr richtig.`:'Alle passen weiterhin.'):'')+(q?big('checks',`${q} ${q===1?'Teil':'Teile'} kurz prüfen`,'Wie es sitzt, Kragen und offene Fragen.'):'');
  const o=T.filter(t=>!t.done),k=x=>o.filter(t=>(t.kind||'')===x).map(ofT).join(''),ul=(t,l,more='')=>l?`<h2>${t}</h2>${more}<ul class="tl">${l}</ul>`:'',dn=[...phoL(true).map(ofP),...T.filter(t=>t.done).map(ofT)];
  $('todos').innerHTML=ul('Sonstiges',k(''))+ul('Kaufen',k('kauf'))+ul('Fotos',k('foto')+phoL(false).map(ofP).join(''),'<button class="btn" id="phototips">So wird ein Foto gut</button>')+(dn.length?`<details class="dn" ${S.dn?'open':''}><summary>Erledigt (${dn.length})</summary><ul class="tl">${dn.join('')}</ul></details>`:'')}
 
@@ -683,7 +685,7 @@ async function start(prev){
  window.claude.use('assets').then(a=>as=a).catch(()=>{});window.claude.use('downloads').then(a=>{dl=a;draw()}).catch(()=>{});db.collection('meta').onSnapshot(s=>{M=s.docs.map(d=>d.data())[0]||{};draw();if(!got.w){got.w=1;weather()}},()=>{});
  const sub=(c,set)=>db.collection(c).onSnapshot(s=>{set(s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0)));if(!s.metadata.fromCache)got[c]=1;if(got.pieces&&got.outfits&&!got.done){got.done=1;clearTimeout(slow);say('')}draw();if(S.dlg?.t==='outfit')show(1)},()=>{clearTimeout(slow);none()});
  sub('pieces',l=>P=l);sub('outfits',l=>O=l);
- db.collection('todos').onSnapshot(s=>{T=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));draw();if(S.dlg?.t==='idea')show(1)},()=>{});
+ db.collection('todos').onSnapshot(s=>{T=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>t.id!=='t-spiegel').sort((a,b)=>(a.at||0)-(b.at||0));draw();if(S.dlg?.t==='idea')show(1)},()=>{});
  db.collection('inspo').onSnapshot(s=>{V=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));draw();if(['insp','outfit','look','idea'].includes(S.dlg?.t))show(1)},()=>{});
  db.collection('ideas').onSnapshot(s=>{I=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));draw()},()=>{});
 }
