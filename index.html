@@ -150,7 +150,7 @@ window.claude={use:async n=>{await ready;await load;return{db,assets,downloads}[
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CATS={top:'Oberteile',mid:'Pullover',outer:'Jacken',bottom:'Hosen',shoes:'Schuhe',acc:'Accessoires'},ONE={top:'Oberteil',mid:'Pullover',outer:'Jacke',bottom:'Hose',shoes:'Schuhe',acc:'Accessoire'};
-const C4=['Slim','Regular','Boxy','Oversized'],CUT={top:C4,mid:C4,outer:C4,bottom:['Slim','Gerade','Tapered','Weit'],shoes:['Schmal','Normal','Chunky'],acc:['Cap','Gürtel','Uhr','Brille']};
+const C4=['Slim','Regular','Boxy','Oversized'],CUT={top:C4,mid:C4,outer:C4,bottom:['Slim','Gerade','Tapered','Weit'],shoes:['Schmal','Normal','Chunky'],acc:['Cap','Mütze','Schal','Gürtel','Uhr','Brille']};
 const CT={Slim:'liegt an',Regular:'normal',Boxy:'gerade und kastig',Oversized:'gewollt groß',Gerade:'fällt gerade',Tapered:'oben Platz, unten schmal',Weit:'fällt locker'},COL=['Rundhals','V-Ausschnitt','Hemdkragen','Polokragen','Stehkragen','Rollkragen','Kapuze'],VOTE={ja:'Ja',vielleicht:'Vielleicht',nein:'Nein'},SEA=['Frühling','Sommer','Herbst','Winter'],OCC=['Alltag','Gemütlich','Date','Arbeit','Schick'],MAT=['Baumwolle','Leinen','Strick','Sweat','Denim','Stoff','Cord','Wolle','Fleece','Nylon','Leder'],STYLE=['Lässig','Smart casual','Elegant'],RATE={gut:'Gut',geht:'Geht so',nein:'Nein'};
 const NOW=SEA[Math.floor(((new Date).getMonth()+10)%12/3)];
 /* palettes: big = most of the outfit, mid = second colour, acc = one small accent */
@@ -164,7 +164,7 @@ const NOPE=[['Schwarz','Braun','Schwarze Hose, braune Schuhe','Klappt nur, wenn 
 const palSet=p=>[...p.big,...p.mid,...p.acc],inPal=(p,q)=>palSet(p).includes(q.cname);
 const palO=p=>O.filter(o=>live(o)&&o.vote!=='nein'&&o.pieces.map(piece).every(q=>inPal(p,q)||q.coat||(q.cat==='shoes'&&['Schwarz','Weiß'].includes(q.cname)))&&o.pieces.map(piece).some(q=>q.cat!=='shoes'&&(p.big.includes(q.cname))));
 const bar=p=>`<span class="pal" aria-hidden="true">${[[p.big,60],[p.mid,30],[p.acc,10]].flatMap(([l,w])=>l.map(c=>`<i style="flex:${w/l.length};background:${NAMES[c]}"></i>`)).join('')}</span>`;
-const NAMES={Schwarz:'#17171a',Anthrazit:'#3e4045',Grau:'#8d8f92',Hellgrau:'#c9cbcc',Weiß:'#f7f7f5',Creme:'#ebe0c8',Beige:'#cdb592',Beigebraun:'#a8917a',Taupe:'#7b716c',Mokka:'#6b5546',Petrol:'#25333a',Pflaume:'#4d2445',Braun:'#6e452c',Dunkelbraun:'#3d281d',Cognac:'#a5622f',Graublau:'#5a6672',Nachtblau:'#10151f',Navy:'#1d2942',Blau:'#2f5597',Hellblau:'#a3bfdc',Denim:'#4d6585',Grün:'#3b7a4c',Oliv:'#5d5f3a',Rot:'#b3262c',Bordeaux:'#5e1a28',Rosa:'#e2a9b4',Orange:'#d8742c',Gelb:'#e2be45',Lila:'#6d4b8a'};
+const NAMES={Schwarz:'#17171a',Anthrazit:'#3e4045',Grau:'#8d8f92',Hellgrau:'#c9cbcc',Weiß:'#f7f7f5',Creme:'#ebe0c8',Beige:'#cdb592',Beigebraun:'#a8917a',Taupe:'#7b716c',Mokka:'#6b5546',Petrol:'#25333a',Pflaume:'#4d2445',Braun:'#6e452c',Dunkelbraun:'#3d281d',Cognac:'#a5622f',Graublau:'#5a6672',Nachtblau:'#10151f',Navy:'#1d2942',Blau:'#2f5597',Hellblau:'#a3bfdc',Denim:'#4d6585',Grün:'#3b7a4c',Oliv:'#5d5f3a',Rot:'#b3262c',Bordeaux:'#5e1a28',Rosa:'#e2a9b4',Orange:'#d8742c',Gelb:'#e2be45',Senf:'#b07c2c',Lila:'#6d4b8a'};
 const WEA={Winter:'für den Winter','Übergang':'für die Übergangszeit',Sommer:'für den Sommer'},WSEA={Winter:['Winter'],'Übergang':['Frühling','Herbst'],Sommer:['Sommer']};
 let db=null,as=null,dl=null,M={},BF=null,RF=null,P=[],O=[],T=[],I=[],V=[],got={},S={tab:'outfits',occ:'',fav:false,no:false,wea:WSEA[NOW]?NOW:'Übergang',skip:[],not:[],dlg:null};
 let ix=null,ixP,ixI;const piece=i=>{if(!ix||ixP!==P||ixI!==I){ix=new Map;for(const l of[ixI=I,ixP=P])for(const p of l)ix.set(p.id,p)}return ix.get(i)},setP=(id,v)=>{const q=P.findIndex(p=>p.id===id);if(q>=0){P[q]=v(P[q]);ix=null}},live=o=>o.pieces?.length&&o.pieces.every(i=>piece(i)&&!piece(i).away);
@@ -204,7 +204,7 @@ const card=(p,attr='')=>`<button class="pc" data-p="${esc(p.id)}" ${attr}><span 
 /* figure collage: an outfit is only a list of piece ids, the stored cutouts are stacked here.
    Lengths in tile widths (tile is 1 x 1.4). p.m = {w: body width, x: neck/waist centre, n: hood height} as shares of the picture width,
    h: picture height, c: has a shirt collar, r: round neck the collar shows above. p.open = same picture with an open front or neck, used when something is worn underneath */
-const isCap=p=>p.cat==='acc'&&(p.cut?p.cut==='Cap':/cap|mütze|beanie|hut/i.test(p.name)),isBelt=p=>p.cat==='acc'&&p.cut==='Gürtel';
+const isCap=p=>p.cat==='acc'&&(p.cut?p.cut==='Cap'||p.cut==='Mütze':/cap|mütze|beanie|hut/i.test(p.name)),isBelt=p=>p.cat==='acc'&&p.cut==='Gürtel',isScarf=p=>p.cat==='acc'&&p.cut==='Schal',cosy=p=>isScarf(p)||p.cat==='acc'&&p.cut==='Mütze';
 function lay(ids,tuck){
  const ps=ids.map(piece).filter(Boolean),of=c=>ps.filter(p=>p.cat===c),X=.43,T=.045;
  const up=['outer','mid','top'].flatMap(c=>of(c).sort((a,b)=>!!b.open-!!a.open)).slice(0,3).map((p,i,l)=>i<l.length-1&&p.open&&p.mo?{...p,m:p.mo}:p),n=up.length;
@@ -218,7 +218,8 @@ function lay(ids,tuck){
   h+=put(p,X,T+H+dy,B*sc,5-i,(i<n-1?'up;':'')+(i?`clip-path:polygon(${q(-a)} 0,${q(a)} 0,${q(.3)} 22%,${q(.3)} ${end.toFixed(1)}%,${q(-.3)} ${end.toFixed(1)}%,${q(-.3)} 22%)`:''),i<n-1&&p.open?p.open:p.img)});
  h+=of('shoes').slice(0,1).map(p=>art(p,`style="right:3%;bottom:2.5%;width:${(33*(p.m?.w||1)).toFixed(1)}%;z-index:6"`)).join('');
  h+=of('acc').filter(isCap).slice(0,1).map(p=>art(p,`style="left:${X*100}%;transform:translateX(-50%);top:2%;width:19%;z-index:7"`)).join('');
- const side=of('acc').filter(p=>!isCap(p)),one=(c,f)=>side.filter(p=>p.cut===c).slice(0,1).map(f).join('');
+ h+=of('acc').filter(isScarf).slice(0,1).map(p=>art(p,`style="left:${X*100}%;transform:translateX(-50%);top:${((T+H-.035*B)/1.4*100).toFixed(2)}%;width:${(B*46).toFixed(1)}%;z-index:6"`)).join('');
+ const side=of('acc').filter(p=>!isCap(p)&&!isScarf(p)),one=(c,f)=>side.filter(p=>p.cut===c).slice(0,1).map(f).join('');
  h+=one('Brille',p=>art(p,'style="right:3%;top:3%;width:22%;z-index:7"'))+one('Uhr',p=>art(p,`style="right:4%;top:43%;width:${(42/(p.m?.h||5)).toFixed(1)}%;z-index:7"`))+one('Gürtel',p=>art(p,`style="right:${side.some(q=>q.cut==='Uhr')?17:8}%;top:58%;width:44%;transform:translate(50%,-50%) rotate(90deg);z-index:7"`));
  return`<span class="lay">${h}</span>`}
 
@@ -232,7 +233,7 @@ const deg=ps=>Math.round(22-2.1*ps.reduce((t,p)=>t+(p.warm??W1[p.cat]?.[p.mat]??
 function coat(ps){if(ps.some(p=>p.cat==='outer'))return null;const casual=ps.some(p=>p.form==='Lässig'&&!plain(p)&&p.cat!=='bottom');return P.filter(p=>p.coat&&!p.away).map(p=>[judge([p,...ps]).n+((p.form==='Lässig')===casual?6:0)+(wNow()?.rain&&p.mat==='Nylon'?8:0),p]).sort((x,y)=>y[0]-x[0])[0]?.[1]||null}
 const psOf=o=>o.pieces.map(piece).filter(Boolean);
 function suits(o,w){const ps=psOf(o),t=deg(ps);if(w==='Sommer')return t>=13&&!ps.some(p=>['mid','outer'].includes(p.cat)&&['Strick','Fleece','Wolle','Cord'].includes(p.mat));if(w==='Übergang')return t>=5&&t<=15;if(t<=6)return true;const c=coat(ps);return!!c&&ps.some(p=>p.cat==='mid')&&deg([c,...ps])<=6}
-const viewCoat=o=>S.wea==='Winter'&&deg(psOf(o))>6&&suits(o,'Winter')?coat(psOf(o)):null,viewIds=o=>{const c=viewCoat(o);return c?[c.id,...o.pieces]:o.pieces};
+const viewCoat=o=>S.wea==='Winter'&&deg(psOf(o))>6&&suits(o,'Winter')?coat(psOf(o)):null,viewIds=o=>{const c=viewCoat(o),l=S.wea==='Winter'?o.pieces:o.pieces.filter(i=>!(piece(i)&&cosy(piece(i))));return c?[c.id,...l]:l};
 const plain=p=>p.cat==='top'&&p.col==='Rundhals'&&!p.print,LAY={outer:0,mid:1,top:2,bottom:3,shoes:4,acc:5},order=l=>[...l].sort((a,b)=>LAY[a.cat]-LAY[b.cat]);
 const hd=(a,b)=>Math.abs((a-b+540)%360-180);
 function judge(ps){ps=order(ps);const bad=[],has=m=>ps.some(p=>p.mat===m),cl=ps.filter(p=>p.cat!=='shoes'&&p.cat!=='acc'),bot=ps.find(p=>p.cat==='bottom'),sh=ps.find(p=>p.cat==='shoes'),ups=cl.filter(p=>p!==bot);let n=0;
@@ -243,7 +244,7 @@ function judge(ps){ps=order(ps);const bad=[],has=m=>ps.some(p=>p.mat===m),cl=ps.
  no(ps.filter(p=>p.print).length>1,5,'Farbe','Zwei auffällige Muster oder Logos auf einmal. Das Auge weiß nicht, wohin.');
  const f=ps.filter(p=>!plain(p)&&!p.coat&&!(p.cat==='top'&&ps.some(q=>q.cat==='mid'))).map(lvl);no(f.length&&Math.max(...f)-Math.min(...f)>1,6,'Stil','Sehr schicke und sehr lässige Teile treffen direkt aufeinander. Es fehlt etwas dazwischen.');
  no(ps[0]?.coat&&ps[0].mat==='Wolle'&&ps.some(p=>p.col==='Kapuze')&&sh?.mat==='Leder'&&sh.form!=='Lässig',4,'Stil','Hoodie unter dem feinen Mantel braucht Sneaker oder derbe Boots. Mit feinen Schuhen kippt es.');
- const ac=cl.concat(ps.filter(isCap)).map(seen).filter(c=>c.C>24&&c.L>18);no(ac.some(a=>ac.some(b=>hd(a.h,b.h)>45)),5,'Farbe','Mehrere kräftige Farben streiten sich. Lass eine die Hauptrolle spielen.');
+ const ac=cl.concat(ps.filter(p=>isCap(p)||isScarf(p))).map(seen).filter(c=>c.C>24&&c.L>18);no(ac.some(a=>ac.some(b=>hd(a.h,b.h)>45)),5,'Farbe','Mehrere kräftige Farben streiten sich. Lass eine die Hauptrolle spielen.');
  if(bot){const b=seen(bot);if(sh&&sh.mat==='Leder'){const s=seen(sh),br=s.C>9&&s.L<50&&s.h>20&&s.h<100,blk=b.L<27&&b.C<7;no(br&&blk&&!ps.some(p=>p!==sh&&p.cat!=='bottom'&&['Braun','Dunkelbraun','Cognac','Beigebraun','Mokka'].includes(p.cname)),4,'Farbe','Braune Schuhe zu schwarzer Hose, aber oben kein Braun: So wirken sie wie ein Versehen. Mit brauner Jacke oder schwarzen Schuhen passt es.');if(br&&!blk)n+=1;if(!br&&b.L<30)n+=1}
   if(ups[0]){const t=seen(ups[0]),dl=Math.abs(t.L-b.L);if(dl>20)n+=2;no(dl<9&&t.C>9&&b.C>9&&hd(t.h,b.h)<30&&ups[0].mat!==bot.mat,2,'Farbe','Oben und unten sind fast gleich, aber eben nicht ganz. Entweder exakt gleich oder deutlich verschieden.')}}
  if(rough.length===1)n+=2;
@@ -320,6 +321,16 @@ async function packIn(){if(!window.KS||M.pack>1||!db||!got.pieces||!got.outfits|
  let n=0;for(const[k,name,ids,occ,why,tip]of PACK){const ps=ids.split(' ').map(i=>piece('p-'+i));if(O.some(o=>!gone.has(o.id)&&(o.id==='n-'+k||o.pieces.join()===ref(ids)))||ps.some(p=>!p||p.away))continue;
   await db.doc('outfits/n-'+k).set({name,pieces:ps.map(p=>p.id),occ:occ.split(','),sea:[],why,tip,fav:false,vote:'',worn:[],at:Date.now()+n++,tuck:autoTuck(ps)||ps.some(p=>isBelt(p)),cols:Object.fromEntries(ps.filter(p=>p.id!=='p-behavior').map(p=>[p.id,p.cname])),neu:true})}
  await db.doc('pieces/p-sherpa').update({print:true});M={...M,pack:2};await db.doc('meta/app').set(M)}catch(e){}}
+/* the winter add-on: two outfits around the wool parka, scarf or beanie only where they improve an outfit, and the shopping list of December 2026 */
+const PLUS=[['wwpje','Wollparka, melierter Strick, Jeans','wollparka melange tee jeans redboots gurtb umond muetzeoliv','Alltag,Date','Dunkles Grau, Beigebraun und Navy, dazu braunes Leder. Die olivfarbene Mütze ist die einzige neue Farbe und passt zu allen dreien.','Parka offen tragen, vom weißen Shirt nur einen schmalen Rand zeigen.'],['wwpbo','Wollparka, Anthrazit, Bordeaux','wollparka knit tee pegador boots schalbord','Date,Alltag','Ruhige, dunkle Farben in Wolle, Strick und Leder. Der Schal in Bordeaux macht daraus einen Look.','Schal locker umlegen, nicht knoten. Drinnen trägt der graue Strick das Outfit allein.']],
+ ADD=[['mantel melange weiss plissee derby','schalschwarz'],['mantel knit weiss jeans derby','schalsenf'],['sherpa melange tee black boots','muetzeanth']],
+ SHOP={'i-schuh':{at:1,name:'Schwarze Penny Loafer',short:'Schmal, glatt, dünne Gummisohle. Passen zu fast allen deinen Hosen.',price:'Etwa 350\u00a0€',look:['Glattes Leder, schmale Form','Dünne Gummisohle, rutscht nicht und lässt sich erneuern','Rahmengenäht','Größe 46 und 47 bestellen und vergleichen']},'i-weit':{at:2,price:'Etwa 170\u00a0€',links:[{n:'Weite Wollhosen bei Suitsupply',u:'https://suitsupply.com/de-at/men/trousers/pleated/wide-leg'}]},'i-rippe':{at:3,name:'Schwerer Wollpullover in Creme',price:'Etwa 145\u00a0€',links:[{n:'Rippstrick aus Lammwolle bei Loom',u:'https://www.loom.fr/de-at/products/herren-cordpullover'}]},'i-leder':{at:4,short:'Später, gern gebraucht.'}};
+async function plusIn(){if(!window.KS||M.pack!==2||!db||!got.pieces||!got.outfits||!piece('p-wollparka'))return;const id=l=>l.split(' ').map(i=>'p-'+i);
+ try{let n=0;for(const[k,name,ids,occ,why,tip]of PLUS){const ps=id(ids).map(piece);if(O.some(o=>o.id==='n-'+k)||ps.some(p=>!p||p.away))continue;await db.doc('outfits/n-'+k).set({name,pieces:ps.map(p=>p.id),occ:occ.split(','),sea:[],why,tip,fav:false,vote:'',worn:[],at:Date.now()+n++,tuck:k==='wwpje',cols:Object.fromEntries(ps.map(p=>[p.id,p.cname])),neu:true})}
+  for(const[c,a]of ADD){const p=piece('p-'+a),o=O.find(o=>live(o)&&id(c).every(i=>o.pieces.includes(i))&&!psOf(o).some(cosy));if(p&&o)await db.doc('outfits/'+o.id).update({pieces:[...o.pieces,p.id],cols:{...o.cols,[p.id]:p.cname}})}
+  for(const[k,v]of Object.entries(SHOP))if(I.some(i=>i.id===k))await db.doc('ideas/'+k).update(v);
+  for(const k of['i-ziel3','i-ziel6','i-hell','i-braun'])if(I.some(i=>i.id===k)&&!listed(k))await db.doc('ideas/'+k).delete();
+  M={...M,pack:3};await db.doc('meta/app').set(M)}catch(e){}}
 const fresh=o=>o.neu&&!o.vote&&!last(o);
 const onNow=()=>O.find(o=>live(o)&&last(o)&&ago(last(o).at)===0),waits=()=>O.filter(o=>live(o)&&last(o)&&!last(o).rate&&ago(last(o).at)>0&&ago(last(o).at)<15).sort((a,b)=>last(b).at-last(a).at)[0];
 function hoy(){const q=waits(),on=onNow(),rk=on?[]:ranked(),o=on||rk.find(o=>!S.not.includes(o.id)),rt=(id)=>`<div class="three">${Object.keys(RATE).map(r=>`<button class="chip" data-h="rate" data-id="${esc(id)}" data-r="${r}">${RATE[r]}</button>`).join('')}</div>`;
@@ -369,14 +380,14 @@ async function pull(id){try{const q=await fetch(src(id));if(!q.ok)throw 0;return
 async function backup(){S.bbusy=1;const c=BC(),ids=blobs(c),im={};let miss=0;for(const[n,id]of ids.entries()){if(n%8===0){S.bk=`Bilder werden gesammelt, ${n} von ${ids.length}.`;draw()}try{im[id]=await pull(id)}catch(e){miss++}}
  BF={filename:`Kleiderschrank ${new Date().toLocaleDateString('sv-SE')}.json`,data:JSON.stringify({app:'kleiderschrank',at:Date.now(),docs:c,images:im})};S.bk=`Fertig, ${P.length} Teile und ${ids.length-miss} Bilder.${miss?` ${miss} ${miss===1?'Bild ließ':'Bilder ließen'} sich nicht laden.`:''}`;S.bbusy=0;draw()}
 async function bksave(){const f=BF;try{await dl.save(f);BF=null;S.bk='';M.backup=Date.now();db.doc('meta/app').set(M).catch(()=>{})}catch(e){S.bk=e?.code==='declined'?'Nicht gespeichert.':'Speichern geht hier gerade nicht. Öffne die App in Safari und versuch es noch mal.';if(e?.code!=='declined')BF=null}draw()}
-async function pick(f){if(S.tab!=='pieces'){S.tab='pieces';draw()}try{const d=JSON.parse(await f.text());if(d.app!=='kleiderschrank'||!d.docs)throw 0;RF=d}catch(e){S.bk='Das ist keine Sicherung aus dieser App.';return draw()}
- if(!P.length&&!O.length)return restore(1);S.rsure=0;S.bk=`Sicherung vom ${new Date(RF.at).toLocaleDateString('de-DE')} mit ${RF.docs.pieces?.length||0} Teilen.`;draw()}
+async function pick(f){if(S.tab!=='pieces'){S.tab='pieces';draw()}try{const d=JSON.parse(await f.text());if(!['kleiderschrank','kleiderschrank-plus'].includes(d.app)||!d.docs)throw 0;RF=d}catch(e){S.bk='Das ist keine Sicherung aus dieser App.';return draw()}
+ if(RF.app==='kleiderschrank-plus')return restore(0);if(!P.length&&!O.length)return restore(1);S.rsure=0;S.bk=`Sicherung vom ${new Date(RF.at).toLocaleDateString('de-DE')} mit ${RF.docs.pieces?.length||0} Teilen.`;draw()}
 async function restore(all){const d=RF;RF=null;S.bbusy=1;let n=0;const c=BC(),map={},say2=t=>{S.bk=t;if(n%10===0)draw()};say2('Wird geladen.');try{const have=await as.list().then(l=>new Set(l.assets.map(a=>a.id))).catch(()=>new Set(blobs(c)));
   for(const k of Object.keys(c)){const l=(d.docs[k]||[]).filter(q=>/^[\w-]{1,64}$/.test(q?.id));for(const{id,...doc}of l){if(!all&&c[k].some(q=>q.id===id))continue;for(const b of blobs(doc))if(!map[b]&&!have.has(b)&&/^data:image\/(webp|png|jpeg);base64,/.test(d.images?.[b]||'')){const[h,x]=d.images[b].split(','),u=Uint8Array.from(atob(x),q=>q.charCodeAt(0));map[b]=(await as.upload(new Blob([u],{type:h.slice(5,h.indexOf(';'))}))).id}
    await db.doc(k+'/'+id).set(JSON.parse(JSON.stringify(doc).replace(/"([0-9a-f]{32})"/g,(q,b)=>map[b]?`"${map[b]}"`:q)));n++;say2(`${n} Einträge geladen.`)}
    if(all&&l.length)for(const q of c[k])if(!l.some(p=>p.id===q.id))await db.doc(k+'/'+q.id).delete()}
   if(all&&window.KS){const keep=new Set(Object.keys(c).flatMap(k=>blobs(d.docs[k]||[])).map(b=>map[b]||b));for(const id of have)if(!keep.has(id))await as.delete(id).catch(()=>{})}
-  S.bk=n?`Fertig, ${n} ${n===1?'Eintrag':'Einträge'} geladen.`:'Es fehlt nichts, alles ist noch da.'}catch(e){S.bk=n?`Nach ${n} Einträgen abgebrochen. Du kannst es einfach noch mal starten.`:'Laden hat nicht geklappt. Versuch es noch mal.'}S.bbusy=0;draw()}
+  S.bk=n?`Fertig, ${n} ${n===1?'Eintrag':'Einträge'} geladen.`:'Es fehlt nichts, alles ist noch da.'}catch(e){S.bk=n?`Nach ${n} Einträgen abgebrochen. Du kannst es einfach noch mal starten.`:'Laden hat nicht geklappt. Versuch es noch mal.'}S.bbusy=0;draw();setTimeout(async()=>{await packIn();plusIn()},600)}
 
 /* to-do list: photo wishes live on the piece, everything else in its own collection */
 const phoL=d=>P.filter(p=>p.pho&&!p.away&&!!p.phod===d),openT=()=>[...phoL(false),...T.filter(t=>!t.done)];
@@ -397,13 +408,13 @@ const lcard=(name,ids,attr='',t)=>`<${attr?'button':'div'} class="out" ${attr}>$
 /* pictures the person likes: tags name the pieces in them, link ties them to an own outfit or a target look */
 const target=v=>v.link&&(O.find(o=>o.id===v.link)||I.find(i=>i.id===v.link&&i.kind==='look')),modelsOf=id=>V.filter(v=>v.link===id),onV=id=>V.filter(v=>v.tags?.includes(id));
 const vpic=v=>`<button class="vp" data-insp="${esc(v.id)}" aria-label="Vorbild ${V.indexOf(v)+1} ansehen"><img src="${src(v.img)}" alt="" loading="lazy"></button>`;
-const SMALL=[['k-hand','Schwarze Lederhandschuhe','Halten warm und machen jeden Mantel edler. '],['k-tie','Schmale dunkle Strickkrawatte','Unter Strick und Jacke getragen, wirkt lässig statt nach Büro. ']];
+const SMALL=[['k-sakko','Navy Sakko aus Schurwolle','Nur wenn Gespräche anstehen. Im Laden anprobieren, leichte Polster an den Schultern. Etwa 300 €.'],['k-hand','Schwarze Lederhandschuhe','Halten warm und machen jeden Mantel edler.']];
 function drawIdeas(ready){if(!ready)return;
  const vx=$('vr')?.scrollLeft||0;$('ideas').innerHTML=`<h2 style="margin-top:14px">Deine Vorbilder</h2>${V.length?`<div class="vr" id="vr">${V.slice().reverse().map(vpic).join('')}</div>`:'<p>Sammle hier Outfits, die dir gefallen. Du kannst sie dann mit deinen eigenen verknüpfen.</p>'}<label class="btn va" for="inspf">${S.vbusy?'Wird gespeichert …':'Bilder hinzufügen'}<input class="vh" id="inspf" type="file" accept="image/*" multiple ${S.vbusy?'disabled':''}></label>`+(looks().length?`<h2>So könnte es aussehen</h2><div class="outs">${looks().map(l=>lcard(l.name,l.pieces,`data-look="${esc(l.id)}"`,l.tuck)).join('')}</div>`:'')
  +`<h2>Dein Stil in fünf Griffen</h2><ul class="ck"><li><b>Hose hoch und weit.</b> Bund auf Taillenhöhe, Stoff fällt gerade bis auf den Schuh.</li><li><b>Oberteil kurz oder eingesteckt.</b> Vorne reicht, hinten darf es locker fallen.</li><li><b>Weiß am Hals.</b> Ein weißes Shirt oder ein Hemdkragen unter dunklem Strick. Kostet nichts und wirkt sofort gepflegt.</li><li><b>Struktur statt Logo.</b> Rippstrick, Leder, Cord oder Wolle, höchstens zwei davon.</li><li><b>Ein Abschluss.</b> Gürtel, Cap oder Uhr machen aus Kleidung ein Outfit.</li></ul>`
  +(l=>`<h2>Was die App von dir weiß</h2><p>${l.n<5?`Noch wenig. Nach etwa fünf Bewertungen richtet sich der Tagesvorschlag spürbar nach dir, bisher ${l.n===1?'ist es eine':'sind es '+l.n}.`:l.up.length||l.down.length?esc([l.up.length&&`Du magst ${und(l.up)}.`,l.down.length&&`Weniger ${und(l.down)}.`].filter(Boolean).join(' '))+` Aus ${l.n} bewerteten Outfits.`:`${l.n} Outfits bewertet, noch ohne klare Tendenz.`}</p>`)(learned())
  +(items().length?`<h2>Teile, die sich lohnen</h2><ul class="il">${items().map((p,n)=>`<li><button data-idea="${esc(p.id)}"><span class="pic">${art(p)}</span><span><b>${esc(p.name)}</b><span class="mute">${esc(p.short)}</span><span class="mute">${esc(p.price)}${listed(p.id)?', auf der Liste':''}</span>${onV(p.id).length?`<span class="mute">Auf ${onV(p.id).length} von ${V.length} Vorbildern</span>`:''}</span></button></li>`).join('')}</ul>`:'')
- +`<h2>Kleinigkeiten</h2><ul class="tl">${SMALL.map(([k,t,x],i)=>`<li class="td"><div class="tt"><span><b>${t}</b><span class="mute">${x}</span></span></div><button class="btn sm" data-small="${i}" ${listed(k)?'disabled':''}>${listed(k)?'Gemerkt':'Merken'}</button></li>`).join('')}</ul>`
+ +`<h2>Außerdem sinnvoll</h2><ul class="tl">${SMALL.map(([k,t,x],i)=>`<li class="td"><div class="tt"><span><b>${t}</b><span class="mute">${x}</span></span></div><button class="btn sm" data-small="${i}" ${listed(k)?'disabled':''}>${listed(k)?'Gemerkt':'Merken'}</button></li>`).join('')}</ul>`
  +`<h2>Deine Farbpaletten</h2><div class="pl">${PAL.map((p,i)=>`<button data-pal="${i}">${bar(p)}<b>${esc(p.n)}</b><span class="mute">${esc(p.t)}</span></button>`).join('')}</div>`
  +`<h2>Lieber nicht zusammen</h2><ul class="tl">${NOPE.map(([a,b,t,x])=>`<li class="np"><span class="pal"><i style="flex:1;background:${NAMES[a]}"></i><i style="flex:1;background:${NAMES[b]}"></i></span><span><b>${t}</b><span class="mute">${x}</span></span></li>`).join('')}</ul>`
  +`<h2>Davon hast du genug</h2><p>T-Shirts, Hoodies, Jeansjacken und schwarze Jacken. Ein weiteres Teil davon ergibt kaum neue Outfits.</p><button class="big" style="margin-top:28px" id="rules"><b>Warum passt was zusammen?</b>Fünf einfache Regeln, mit denen du selbst kombinieren kannst.</button>`;if(vx&&$('vr'))$('vr').scrollLeft=vx}
@@ -625,7 +636,7 @@ document.addEventListener('click',async e=>{
  else if(b.id==='close'&&x?.t==='edit'){E=null;const p=piece(x.id);p?editPiece(p):go(null)}
  else if(b.id==='close')x?.worn?(x.wimg&&drop([x.wimg]),x.wimg='',x.worn=0,show()):go(null);
  else if(D.sw){x.d.man=true;recolor(x.d,NAMES[D.sw],D.sw)}
- else if('pick'in D){const l=x.d.pieces,i=l.indexOf(D.p),c=piece(D.p).cat;if(i<0){const rv=piece(D.p).rev;if(rv&&l.includes(rv))l.splice(l.indexOf(rv),1);if(c==='bottom'||c==='shoes'||c==='acc')x.d.pieces=l.filter(q=>piece(q)?.cat!==c);x.d.pieces.push(D.p)}else l.splice(i,1);x.lock=null;x.none=0;show(1)}
+ else if('pick'in D){const l=x.d.pieces,i=l.indexOf(D.p),c=piece(D.p).cat;if(i<0){const rv=piece(D.p).rev;if(rv&&l.includes(rv))l.splice(l.indexOf(rv),1);if(c==='bottom'||c==='shoes'||c==='acc')x.d.pieces=l.filter(q=>piece(q)?.cat!==c||c==='acc'&&(isCap(piece(D.p))?!isCap(piece(q)):piece(q).cut!==piece(D.p).cut));x.d.pieces.push(D.p)}else l.splice(i,1);x.lock=null;x.none=0;show(1)}
  else if(D.p){const p=piece(D.p);p&&editPiece(p)}
  else if(D.o)go({t:'outfit',id:D.o});
  else if(D.idea)go({t:'idea',id:D.idea});
@@ -709,7 +720,7 @@ async function start(prev){
  const slow=setTimeout(none,10000);
  try{db=await window.claude?.use('db')??null}catch(e){}
  if(!db){clearTimeout(slow);return none()}
- window.claude.use('assets').then(a=>as=a).catch(()=>{});window.claude.use('downloads').then(a=>{dl=a;later()}).catch(()=>{});db.collection('meta').onSnapshot(s=>{M=s.docs.map(d=>d.data())[0]||{};later();if(!got.w){got.w=1;weather();setTimeout(packIn,1500)}},()=>{});
+ window.claude.use('assets').then(a=>as=a).catch(()=>{});window.claude.use('downloads').then(a=>{dl=a;later()}).catch(()=>{});db.collection('meta').onSnapshot(s=>{M=s.docs.map(d=>d.data())[0]||{};later();if(!got.w){got.w=1;weather();setTimeout(async()=>{await packIn();plusIn()},1500)}},()=>{});
  const sub=(c,set)=>db.collection(c).onSnapshot(s=>{set(s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0)));if(!s.metadata.fromCache)got[c]=1;if(got.pieces&&got.outfits&&!got.done){got.done=1;clearTimeout(slow);say('')}later('outfit')},()=>{clearTimeout(slow);none()});
  sub('pieces',l=>P=l);sub('outfits',l=>O=l.map(o=>o.worn?.length>1?{...o,worn:perDay(o.worn)}:o));
  db.collection('todos').onSnapshot(s=>{T=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>!['t-spiegel','t-schneider'].includes(t.id)).sort((a,b)=>(a.at||0)-(b.at||0));later('idea')},()=>{});
