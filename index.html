@@ -38,6 +38,7 @@ nav :focus-visible{outline-offset:-4px}
 .lay{display:block;position:relative;aspect-ratio:5/7;border-radius:0;overflow:hidden;background:var(--tile);flex:none;width:100%}
 .lay>img,.lay>svg{position:absolute;height:auto;max-width:none}.lay>.up{filter:drop-shadow(0 1px 2px #0006)}
 .lay>.me{inset:0;width:100%;height:100%;object-fit:cover}
+.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-inline:-16px;max-width:640px}.rec button{border:0;background:none;padding:0;text-align:center;font-size:14px;color:var(--mute);min-width:0}.rec .lay{margin-bottom:8px}@media(min-width:700px){.rec{margin-inline:0}}
 .out h3{font-size:15px;line-height:1.25;margin:10px 0 2px}
 .hoy{margin:0 -16px;max-width:640px}.hoy .o{border:0;padding:0;display:block;width:100%;background:var(--tile)}.hoy .lay{width:auto;height:clamp(300px,calc(100dvh - 446px),560px);margin:auto;background:none}
 .hl2{display:flex;justify-content:space-between;align-items:center;gap:12px}.hl2 button{border:0;background:none;padding:0;min-height:44px;margin:-12px 0;font-size:15px;font-weight:500;color:var(--mute);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.hoy .tx{padding:14px 16px 0;display:grid;gap:4px}.hoy .tx h2{margin:0;font-size:24px}.hl{display:flex;justify-content:space-between;gap:12px;align-items:center}.hl button{border:0;background:none;padding:0;min-height:44px;margin:-12px 0;color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.hoy .act{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-top:10px}.hoy .three{margin-top:8px}.ln{border:0;background:none;padding:0;min-height:44px;font-weight:500;color:var(--mute);justify-self:start;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
@@ -96,7 +97,7 @@ fieldset{border:0;padding:0;margin:0}legend,.lab{font-weight:600;padding:0;margi
 </style>
 <header><h1 id="title">Outfits</h1><span id="count"></span></header>
 <main><p id="msg" role="status">Schrank wird geladen …</p>
-<section id="v-outfits"><div class="wea" id="f-wea" role="group" aria-label="Jahreszeit"></div><div class="bar" id="f-occ" aria-label="Anlass"></div><div id="hoy"></div><h2 id="hall" class="hl2" hidden>Alle Outfits</h2><div id="outs"></div></section>
+<section id="v-outfits"><div class="wea" id="f-wea" role="group" aria-label="Jahreszeit"></div><div class="bar" id="f-occ" aria-label="Anlass"></div><div id="hoy"></div><div id="recent"></div><h2 id="hall" class="hl2" hidden>Alle Outfits</h2><div id="outs"></div></section>
 <section id="v-pieces" hidden><div id="pieces"></div></section>
 <section id="v-ideas" hidden><div id="ideas"></div></section>
 <section id="v-todo" hidden><div id="next"></div><form id="add"><label class="vh" for="ntodo">Neuer Punkt</label><input class="in" id="ntodo" placeholder="Eigenen Punkt hinzufügen" autocomplete="off" enterkeyhint="done"><button class="btn full">Merken</button></form><div id="todos"></div></section></main>
@@ -399,13 +400,16 @@ function draw(){
  if(tab==='pieces'||!P.length)drawPieces(ready);
  if(tab==='todo')drawTodo(ready);if(tab==='ideas')drawIdeas(ready);
 }
+/* the last three days with an outfit, today is already on top */
+const recent=()=>O.filter(live).flatMap(o=>(o.worn||[]).filter(w=>ago(w.at)>0&&ago(w.at)<31).map(w=>[w.at,o])).sort((a,b)=>b[0]-a[0]).slice(0,3),dayS=t=>{const d=dayN(t).replace(/^am /,'');return d[0].toUpperCase()+d.slice(1)};
+const recRow=()=>{const l=recent();return l.length?`<h2>Zuletzt getragen</h2><div class="rec">${l.map(([t,o])=>`<button data-o="${esc(o.id)}" aria-label="${dayS(t)}: ${esc(o.name)} ansehen">${cover(o)}${dayS(t)}</button>`).join('')}</div>`:''};
 function drawOutfits(ready){
  const all=O.filter(live).filter(o=>(!S.occ||o.occ?.includes(S.occ))&&(!S.fav||o.fav)),no=all.filter(o=>nope(o)),L=all.filter(o=>!no.includes(o)),top=o=>(o.fav?4:0)+(fresh(o)?3:0)+favs(psOf(o))-(o.vote==='vielleicht'?1:0)-poorN(psOf(o))*9,now=L.filter(o=>suits(o,S.wea)).sort((a,b)=>top(b)-top(a)),wt=WEA[S.wea];
  if(S.tab==='outfits')$('count').textContent=ready?`${now.length} ${wt}`:'';
  $('f-wea').innerHTML=Object.keys(WEA).map(w=>`<button data-f="wea" data-v="${w}" aria-pressed="${S.wea===w}">${w}</button>`).join('');
  $('f-occ').innerHTML=OCC.map(v=>`<button class="chip" data-f="occ" data-v="${v}" aria-pressed="${S.occ===v}">${v}</button>`).join('')+`<button class="chip star" data-f="fav" aria-label="Nur Favoriten" aria-pressed="${S.fav}">${star(20,S.fav)}</button>`;
  const g=l=>`<div class="outs">${l.map(ocard).join('')}</div>`;
-  $('hoy').innerHTML=ready&&!S.fav?hoy():'';const vq=voteQ().length;$('hall').innerHTML='<span>Alle Outfits</span>'+(vq?`<button id="votes">${vq} bewerten</button>`:'');$('hall').hidden=!$('hoy').innerHTML||!now.length;
+  $('hoy').innerHTML=ready&&!S.fav?hoy():'';$('recent').innerHTML=ready&&!S.fav?recRow():'';const vq=voteQ().length;$('hall').innerHTML='<span>Alle Outfits</span>'+(vq?`<button id="votes">${vq} bewerten</button>`:'');$('hall').hidden=!$('hoy').innerHTML||!now.length;
   $('outs').innerHTML=!ready&&!L.length?'':(now.length?g(now):`<div class="empty"><h2>${L.length?'Noch nichts '+wt:'Kein Outfit gefunden'}</h2><p>${O.length?'Nimm einen Filter raus oder stell über das Plus ein eigenes Outfit zusammen.':'Füge über das Plus Teile hinzu und stell dein erstes Outfit zusammen.'}</p>${window.KS&&!P.length?'<p style="margin-top:16px"><label class="btn full va" for="rst">Sicherung laden</label></p>':''}</div>`)
   +(no.length?`<p style="margin-top:28px"><button class="btn" data-f="no">${S.no?'Nicht meins ausblenden':`Nicht meins (${no.length})`}</button></p>${S.no?g(no):''}`:'');
 }
